@@ -16,7 +16,7 @@
    - UPDATED: 화면에 보이는 기준일
    - ORGS 배열에 기관 하나당 객체 하나
      id, name, unit(채용 단위), type("points": 점수 계산 / "check": 기준 확인)
-     calc(s, track): 점수나 기준 충족 결과를 돌려주는 함수
+     calc(s, track): 점수나 기준 충족 결과를 돌려주는 함수 (없으면 합격선, 경쟁률만 보여주는 기관이 됩니다)
      hist: 직렬별 단계 인원 [서류합격, 서류응시, 필기합격, 필기응시, 최종합격 또는 null]
      cuts: 합격선 [직렬, 세부분야, 지역, 회차, 단계, 점수, 출처]
      changes: 최근 공고에서 달라진 점, src: 출처 [이름, 주소]
@@ -144,6 +144,7 @@ window.ORGS = [
       note: "건보는 서류 배점을 공개하지 않아 점수 대신 우대 기준 충족 여부만 보여줍니다. 서류 7배수 선발입니다."
     }];
   },
+  specs: { cyc: "2026 하", src: "멘토직진이 합격자 제보를 모아 정리", text: "행정 6급가|서울|합|토익935, 한국사1, 컴활1, 실글2, ADsP, 학교5, 직교5, 경력(5년), 인턴\n행정 6급가|서울|합|토익875, 한국사1, 컴활1, 실글2, ADsP, 사조사2, 투운사, 학교5, 직교5, 경력(4년)\n행정 6급가|서울|합|토익865, 한국사1, 컴활1, ADsP, 사조사, 교육full, 경력(2년), 지역가점\n행정 6급가|서울|합|토익800대, 한국사1, 컴활1, 한국어2-, ADsP, 사조사, 투운사, 학교5, 직교5, 타기관(2년), 타기관 인턴, 지역가점\n행정 6급가|서울|합|토스IH, 한국사1, 컴활1, 실글준2, ADsP, 사조사2, 학교5, 직교5, 건보인턴, 타공공기관 인턴(2회), 지역가점\n행정 6급가|서울|합|토스IH, 한국사1, 컴활1, 실글준2, ADsP, SQLD, 사조사2, 투운사, 학교5, 직교5, 건보인턴, 타공공기관 인턴(2회)\n행정 6급가|서울|합|토스IH, 한국사1, 컴활1, 실글준2, ADsP, 사조사2, 학교5, 직교5, 사기업 경력(2년6개월), 지역가점\n행정 6급가|서울|불|토익945, 한국사1, 컴활1, 공공기관 인턴(1회)\n행정 6급가|서울|불|토익920, 한국사1, 컴활1, 한국어2-, 학교5\n행정 6급가|서울|불|토익910, 한국사1, 컴활1, 실글준2\n행정 6급가|서울|불|토익850, 한국사1, 컴활1, ADsP, 투운사, 학교5, 직교5, 금융기관(5년)+일반기업 경력(1년)\n행정 6급가|서울|불|토스AL, 한국사1, 실글2, ADsP, 투운사, 학교5, 직교5, 공공기관 행정직 경력(8년), 지역가점\n행정 6급가|서울|불|토스IH, 한국사1, 컴활1, 실글준2, ADsP, SQLD, 학교5, 직교5, 지역가점\n행정 6급가|서울|불|토스IM3, 한국사1, 컴활1, 실글준2, ADsP, SQLD, 회계관리1, 학교5, 직교5, 타기관(3년), 지역가점\n행정 6급가|서울|불|오픽IH, 한국사2, 컴활1, 실글준2, ADsP, 전산회계1, 학교5, 직교5\n행정 6급가|강원|합|토스IH, 한국사1, 컴활1, ADsP, SQLD, 빅분기, 학교5, 직교5, 상종 경력(2년), 타공공기관 인턴, 강원인재\n행정 6급가|강원|합|토스IH, 한국사1, 컴활1, 실글준2, ADsP, 학교5, 직교5, 타기관 인턴(1회), 강원인재\n행정 6급가|강원|합|토스IH, 한국사1, 컴활1, 실글준2, ADsP, 학교5, 직교5, 건보인턴, 지역가점\n행정 6급가|강원|불|토익895, 한국사1, 컴활1, 사조사2, 학교5, 직교5, 지역가점\n행정 6급가|강원|불|토익850, 한국사2, 실글2, ADsP, 투운사, 직교5, 지역가점\n행정 6급가|부산울산경남|합|토익960, 한국사1, 실글2, ADsP, 사조사2, 회계관리1, 정처기, 사기업 경력(4년), 지역가점\n행정 6급가|부산울산경남|합|토익930, 한국사1, 컴활1, 실글2, ADsP, 사조사2, 학교5, 직교5, 타공단인턴, 지역가점\n행정 6급가|부산울산경남|합|토익800, 한국사1, 컴활1, 실글준2, ADsP, 사기업 경력(3년), 건보 기간제(6개월), 지역가점\n행정 6급가|부산울산경남|합|토스IH, 한국사1, 컴활1, 실글준2, ADsP, SQLD, 재경관리사, 학교5, 직교5, 모집권역 거주, 건보인턴(6개월/우수인턴), 타공공기관 인턴(1회)\n행정 6급가|부산울산경남|합|토스130, 한국사1, 컴활1, 실글준2, ADsP, 학교5, 직교5, 경력(3년), 공단 인턴, 지역가점\n행정 6급가|부산울산경남|합|오픽IH, 한국사1, 컴활1, ADsP, 투운사, 학교5, 직교5, 타공공기관 인턴, 지역가점\n행정 6급가|부산울산경남|합|오픽IH, 한국사1, 컴활1, 실글준2, ADsP, 학교5, 직교5, 타공공기관 인턴(1회), 지역가점\n행정 6급가|부산울산경남|불|토익930, 한국사1, 컴활1, 실글준2, 회계관리1, 정처기, 학교5, 직교5, 공단인턴(1.5), 지역가점\n행정 6급가|부산울산경남|불|토익900, 한국사1, 실글2, ADsP\n행정 6급가|부산울산경남|불|토익860, 한국사1, 컴활1, 실글준2, ADsP, SQLD, 사조사2, 학교full, 직교full, 타공단 인턴(3개월), 건보 기간제(5개월)\n행정 6급가|부산울산경남|불|토익845, 한국사1, 컴활1, ADsP, 사조사2\n행정 6급가|부산울산경남|불|토익825, 한국사1, 컴활1, 사조사2, 투운사, 학교5, 직교4\n행정 6급가|부산울산경남|불|토익810, 한국사1, 컴활1, 투운사, 재경관리사, 학교5, 직교5\n행정 6급가|부산울산경남|불|토익805, 한국사1, 컴활1, 학교5\n행정 6급가|부산울산경남|불|토스IH, 한국사1, 컴활1, 실글준2, ADsP, SQLD, 사조사2, 교육full, 타공단 인턴(2회), 지역가점\n행정 6급가|부산울산경남|불|토스IH, 한국사1, 컴활1, ADsP, 사조사2, 학교5, 직교5\n행정 6급가|부산울산경남|불|토스IH, 한국사3, 학교5, 직교5, 경험有, 인턴(3회)\n행정 6급가|부산울산경남|불|토스IM3, 한국사1, 컴활1, 실글2, ADsP, SQLD, 학교5, 직교5, 경력(3년), 건보인턴(6개월), 지역가점\n행정 6급가|대구경북|합|토스IH, 한국사1, 컴활1, 실글준2, ADsP, 사조사2, 투자자산운용사, 정처기, 빅분기, 학교5, 직교5, 타기관(8개월), 지역가점\n행정 6급가|대구경북|합|토스IH, 한국사1, 컴활1, 실글준2, ADsP, 교육full, 경력(10년), 지역인재\n행정 6급가|대구경북|합|토스IM3, 한국사1, 컴활1, 실글준2, ADsP, 사조사2, 교육full, 인턴\n행정 6급가|대구경북|합|한국사1, 컴활1, 실글2, ADsP, 사조사, 학교5, 직교5, 타공공기관 인턴, 지역가점\n행정 6급가|대구경북|합|한국사1, 컴활1, ADsP, SQLD, 간호사 경력(4-5년), 지역가점\n행정 6급가|대구경북|합|한국사1, 실글준2, ADsP, SQLD, 투운사, 교육5, 경험5, 경력5, 지역가점\n행정 6급가|대구경북|불|토익875, 한국사2, 실글준2, ADsP, 투운사, 교육full\n행정 6급가|대구경북|불|토익860, 한국사1, 컴활1, ADsP, 학교5, 직교5, 지역가점\n행정 6급가|대구경북|불|토익860, 한국사1, 정처기, 학교5, 직교2, 공공기관 경력(8년)\n행정 6급가|대구경북|불|토스AL, 한국사1, 컴활1, ADsP, 사조사2, 학교full, 직교full, 타공공기관 인턴, 지역가점\n행정 6급가|대구경북|불|토스IH, 한국사1, 컴활1, ADsP, SQLD, 학교5, 직교5, 경력(2년), 지역가점\n행정 6급가|대구경북|불|오픽IH, 한국사, ADsP, 직교5, 공공기관 인턴(2회)\n행정 6급가|대구경북|불|토스IM3, 한국사1, 컴활1, 실글준2, ADsP, 사조사2, 지역가점\n행정 6급가|대구경북|불|한국사2, ADsP, 사조사2, 학교3, 직교2, 경험2, 경력(6년), 지역가점\n행정 6급가|광주전남|합|토익810, 한국사1, 실글준2, ADsP, 사조사2, 학교5, 직교5, 기간제가점\n행정 6급가|광주전남|합|토스IH, 한국사2, 컴활1, ADsP, SQLD, 사조사2, 학교5, 직교5, 경력(5년), 지역가점\n행정 6급가|광주전남|불|토익895, 컴활1, 타기관 인턴(6개월)\n행정 6급가|광주전남|불|토스IH, 한국사1, 컴활1, 실글준2, ADsP, 사조사2, 학교5, 직교5, 공공기관일경험 인턴(3개월)\n행정 6급가|광주전남|불|오픽IH, 한국사1, 컴활1, 실글준2, ADsP, 학교5, 직교5, 공공기관 경력(1년), 사기업 계약직(7개월)\n행정 6급가|광주전남|불|오픽IH, 한국사2, 컴활2, 정처기, 공공기관+사기업 경력(약 4년)\n행정 6급가|전북|합|토익850, 한국사1, 컴활1, 실글준2, ADsP, 정처기, 교육full, 지역가점\n행정 6급가|제주|합|토익860, 한국사1, 실글준2, ADsP, 투운사, 학교5, 직교5, 타공공기관 인턴(1회), 공단경력자(12개월/가점있음), 지역가점\n행정 6급가|제주|합|토스IH, 한국사1, 컴활1, 학교5, 직교5, 지역가점\n행정 6급가|제주|불|토익800, 한국사1, ADsP, 학교5, 직교1\n행정 6급가|제주|불|토스IM3, 한국사2, 실글준2, ADsP, 학교5, 직교5, 경험5, 공공기관 경력(1년), 타기관 인턴(3개월), 타공공기관인턴, 지역가점\n행정 6급가|충북|합|토익900, 한국사1, 컴활1, ADsP, 학교5, 직교5, 경력(7년)\n행정 6급가|충북|합|토스IH, 한국사1, 실글2, ADsP, SQLD, 사조사2, 학교5, 직교5, 경력(6개월), 타공공기관 인턴, 지역가점\n행정 6급가|충북|합|토스IH, 한국사2, 컴활1, 실글준2, 회계관리1, 투운사, 학교有, 경력(1년), 지역가점\n행정 6급가|충북|합|토스IH, 한국사2, 컴활1, 실글준2, ADsP, 투운사, 학교5, 직교5, 타공공기관 인턴\n행정 6급가|충북|합|토스IH, 한국사2, ADsP, SQLD, 사조사2, 정처기, 빅분기, 학교5, 직교5, 타공공기관 인턴\n행정 6급가|충북|불|토익885, 한국사1, 컴활1, 실글준2, ADsP, 학교5, 인턴 경력(1회)\n행정 6급가|충북|불|토익815, 컴활1, ADsP, 재경관리사, 개인보험심사역, 보험사 경력(2년4개월)\n행정 6급가|충북|불|토스AL, 한국사1, 컴활2, 학교5, 직교5, 공공기관 계약직(2회)\n행정 6급가|충북|불|토스IM3, 한국사2, 컴활1, ADsP, 정처기, 학교5, 직교1, 경력2\n행정 6급가|충남|합|토익840, 한국사1, 컴활1, 실글준2, ADsP, SQLD, 사조사2, 학교5, 직교5, 건보 계약직(4개월이상), 타공공기관 인턴(1회, 6개월), 지역가점\n행정 6급가|충남|합|토익815, 한국사1, 컴활1, 실글준2, ADsP, 사조사2, 학교5, 직교5, 사기업(1년), 타공공기관 인턴(1회), 건보인턴, 지역가점\n행정 6급가|충남|합|토스IM3, 한국사1, 컴활1, 실글준2, ADsP, 재경관리사, 학교5, 직교5, 건보인턴\n행정 6급가|충남|합|한국사1, 컴활1, 실글2, ADsP, 투운사, 학교5, 직교5, 건보 기간제(4회), 타기관 인턴, 지역가점\n행정 6급가|충남|불|토스AL, 한국사1, 컴활1, 실글준2, ADsP, 학교5, 직교5, 타공공기관 인턴(1회)\n행정 6급가|충남|불|오픽IH, 한국사2, 컴활2, 타기관 인턴, 지역가점\n행정 6급가|인천경기|합|토익880, 한국사1, 컴활1, 실글준2, ADsP, SQLD, 사조사2, 학교5, 직교5, 인턴, 지역가점\n행정 6급가|인천경기|합|토익875, 한국사1, 컴활1, 실글준2, ADsP, 투운사, 회계관리1, 학교5, 직교5, 사기업+공공기관 경력(7년), 지역가점\n행정 6급가|인천경기|합|토익850, 한국사1, 컴활1, 실글준2, ADsP, 사조사2, 타공단 인턴, 건보인턴, 지역가점\n행정 6급가|인천경기|합|토익850, 한국사1, 컴활1, ADsP, 회계관리1, 투운사, 교육full, 인턴(1년7개월), 건보인턴(3개월)\n행정 6급가|인천경기|합|토익840, 한국사1, 컴활1, 실글준2, ADsP, 투운사, 학교5, 직교5, 공공기관 경력(11년), 지역가점\n행정 6급가|인천경기|합|토익820, 한국사1, 컴활1, ADsP, SQLD, SCBP, 학교5, 직교5, 병원 경력, 타공공기관 인턴\n행정 6급가|인천경기|합|토스IH, 한국사1, 컴활1, 실글1, ADsP, 사조사2, 학교5, 직교5, 타공공기관 인턴(1회), 지역가점\n행정 6급가|인천경기|합|토스IH, 한국사1, 컴활1, 실글준2, ADsP, 사조사2, 건보인턴, 타공단 인턴, 지역가점\n행정 6급가|인천경기|합|토스IH, 한국사1, 실글준2, ADsP, 사조사2, 정처기, 학교5, 직교5, 인턴가점, 타공공기관 인턴, 모집권역가점\n행정 6급가|인천경기|합|토스IH, 한국사1, ADsP, 회계관리1, 투운사, 재경관리사, 교육full, 지역가점\n행정 6급가|인천경기|합|토스IH, 한국사2, 컴활1, 실글준2, ADsP, 사조사2, 학교5, 직교5, 경험5, 경력(1년), 건보인턴, 지역가점\n행정 6급가|인천경기|합|토스IH, 한국사, 컴활, ADsP, SQLD, 회계관리1, 투운사, 학교5, 직교5, 병원+기간제 경력(4년), 지역가점\n행정 6급가|인천경기|합|토스IM3, 한국사1, 컴활1, ADsP, SQLD, 투운사, 학교5, 직교5, 사기업 계약직(1년), 건보인턴, 지역가점\n행정 6급가|인천경기|합|토스IM3, 한국사1, 컴활1, 실글준2, ADsP, 공무직 경력(1년), 타공단 인턴\n행정 6급가|인천경기|합|오픽IH, 한국사1, 컴활, ADsP, 사조사2, 투운사, 학교5, 직교5, 공공기관(5년이상/재직), 지역가점\n행정 6급가|인천경기|합|한국사1, 컴활1, ADsP, 투운사, 학교5, 직교5, 건보 기간제(3회), 근복 기간제(6개월), 연금(현직)\n행정 6급가|인천경기|불|토익950, 컴활2, ADsP, 사기업+공공기관\n행정 6급가|인천경기|불|토익945, 한국사1, 컴활1, 실글준2, ADsP, 간호사(1년미만), 타공공기관, 건보인턴, 지역인재\n행정 6급가|인천경기|불|토익935, 한국사1, 컴활1, 실글2, 사조사2, 지역가점\n행정 6급가|인천경기|불|토익920, 한국사1, 컴활1, ADsP, 재경관리사, 학교5, 직교5, 타기관 인턴\n행정 6급가|인천경기|불|토익890, 한국사1, 컴활1, 실글2, ADsP, 대병(1년), 공무원(4년), 지역가점\n행정 6급가|인천경기|불|토익885, 한국사1, 컴활1, 실글준2, ADsP, 사조사2, 교육full, 건보인턴(1회), 타기관 인턴(1회)\n행정 6급가|인천경기|불|토익880, 한국사1, 컴활1, 실글2, ADsP, 학교5, 직교5, 사기업 경력(3년), 지역가점\n행정 6급가|인천경기|불|토익845, 한국사1, 컴활1, 실글2, 학교5, 직교5, 일반 경력(5년), 지역가점\n행정 6급가|인천경기|불|토익805, 한국사1, 컴활1, 재경관리사, 학교5, 직교5, 경험4, 사기업(1년4개월), 지역가점\n행정 6급가|인천경기|불|토스IH, 한국사1, 컴활1, 실글준2, ADsP, 학교5, 직교5, 공공기관(2년)+공무원 경력(1년)\n행정 6급가|인천경기|불|토스AL, 한국사1, 컴활1, 실글준2, ADsP, 학교5, 직교5, 타공공기관 인턴, 지역가점\n행정 6급가|인천경기|불|토스AL, 한국사1, 실글준2, ADsP, 학교5, 직교5, 사기업 경력(2년+), 지역가점\n행정 6급가|인천경기|불|토스IH, 한국사1, 컴활1, 실글준2, ADsP, SQLD, 학교5, 직교5, 모집권역가점\n행정 6급가|인천경기|불|토스IH, 한국사1, 컴활1, ADsP, SQLD, 학교5, 직교5, 경험5, 공공기관(5개월), 인턴가점, 지역가점\n행정 6급가|인천경기|불|토스IH, 한국사1, 컴활1, ADsP, 투운사, 학교5, 직교5, 지역가점\n행정 6급가|인천경기|불|토스IH, 한국사, 컴활1, 건보인턴\n행정 6급가|인천경기|불|토스IM3, 한국사1, 컴활1, 실글준2, ADsP, 사조사2, 학교5, 직교5, 건보인턴(6개월)\n행정 6급가|인천경기|불|토스IM3, 한국사3, ADsP, SQLD, 사조사2, 학교5, 직교5, 지역가점\n행정 6급가|인천경기|불|한국사2, 컴활1, 실글준2, ADsP, SQLD, DAsP, 회계관리1, 교육full, 경력(8년), 지역가점\n행정 6급나|대구경북|불|한국사1, 컴활1, 전산회계1\n행정 6급나|인천경기|합|한국사1, 컴활1, 학교5, 직교5, 경험5, 경력5, 지역가점\n행정 6급나|인천경기|합|한국사1, 컴활1, 직교5, ADsP\n건강 6급가|서울|합|토스AL, 한국사1, 컴활1, 실글준2, ADsP, SQLD, 학교5, 직교5, 간호사 경력(5~10년), 지역가점\n건강 6급가|서울|합|토스IH, 한국사1, 컴활1, 실글2, ADsP, SQLD, 사조사2, 학교5, 직교5, 상종(2년)+종병(3년)\n건강 6급가|서울|합|한국사1, 컴활1, 실글준2, ADsP, SQLD, 회계관리1, 상종(3년9개월)+보건소 경력(11개월), 지역가점\n건강 6급가|서울|불|토익895, 토스IH, 한국사1, 컴활1, 영양사, 학교5, 직교4, 전문대 계약직(1년), 타공공기관 인턴(6개월), 지역가점\n건강 6급가|서울|불|토익820, 토스IH, 한국사2, 컴활1, 한국어2-, ADsP, SQLD, 학교5, 직교5, 상종(1개월), 사기업 인턴(5개월)\n건강 6급가|서울|불|한국사1, 컴활1, 사조사2, 회계관리1, 학교5, 직교5, 보건소(5년), 지역가점\n건강 6급가|서울|불|한국사1, 컴활1, 실글준2, ADsP, 학교5, 직교5, 병원 경력(3년), 지역가점\n건강 6급가|부산울산경남|불|토스IH, 한국사1, 컴활1, ADsP, SQLD, 사조사2, 학교5, 직교5\n건강 6급가|부산울산경남|불|토스IH, 한국사1, 컴활1, 실글2, ADsP, 학교5, 직교5, 경력(2년미만), 지역가점\n건강 6급가|부산울산경남|불|토스IH, 컴활1, 사기업 경력(1년)\n건강 6급가|부산울산경남|불|토스IM3, 한국사2, ADsP, 학교5, 직교5, 대병(4년)+보건소(2년)+공공기관(2년), 지역가점\n건강 6급가|대구경북|합|토스IH, 한국사1, 컴활1, 실글준2, ADsP, 학교5, 직교5, 사기업 경력(2년), 지역가점\n건강 6급가|인천경기|합|토익920, 한국사1, 컴활1, 실글준2, 사조사2, ADsP, SQLD, 학교5, 직교5, 경력(3년), 모집권역거주, 3%가점\n건강 6급가|인천경기|불|토익820, 한국사1, 실글준2, 학교5, 상종(5년)+의원급(1년6개월)+보건소(8개월)\n요양 6급가|서울|합|토익850, 한국사1, 컴활1, ADsP, SQLD, 사조사2, 병원 경력(3년), 지역가점\n요양 6급가|서울|불|지텔프77, 한국사2, 실글준2, ADsP, 교육full, 경험full, 인턴가점(1.5%), 지역가점\n요양 6급가|서울|불|한국사2, 사복1\n요양 6급가|부산울산경남|합|컴활1, SQLD, 사조사2, 정건사2, 학교5, 직교5, 복지관+정건센터 경력, 지역가점\n요양 6급가|부산울산경남|불|토스IH, 한국사1, ADsP, 학교5, 직교5\n요양 6급가|부산울산경남|불|한국사2, 컴활1, 실글준2, ADsP, 학교5, 직교5, 경력(8년/복지 포함), 지역가점\n요양 6급가|대구경북|합|토익855, 한국사1, 컴활1, 실글준2, ADsP, SQLD, 학교5, 직교5, 상종(5년), 지역가점\n요양 6급가|대구경북|합|토스IH, 한국사1, 컴활1, 실글준2, ADsP, 사조사2, 학교5, 직교5, 대병(3년), 지역가점\n요양 6급가|대구경북|합|토스IM3, 한국사2, 컴활1, ADsP, 사조사2, 학교5, 경험5, 요양시설 경력(3년), 공단 인턴, 지역가점\n요양 6급가|대구경북|불|토익825, 한국사1, 컴활1, SQLD, 사조사2, 학교5, 직교5, 대병(3년), 지역가점\n요양 6급가|대구경북|불|토스IH, 한국사2, 컴활1, 실글준2, ADsP, 학교5, 직교5, 건보인턴(2개월, 가점없음), 종병(2년4개월)\n요양 6급가|광주전남|불|토익850, 한국사1, 컴활1, 실글준2, ADsP, 학교full, 직교full, 대병(2년), 지역가점\n요양 6급가|광주전남|불|한국사1, ADsP, 사조사2, 학교5, 직교5, 정신요양원+복지관 경력(5년), 지역가점\n요양 6급가|광주전남|불|한국사2, 컴활1, 학교5, 직교5, 경험5, 경력(8년)\n요양 6급가|전북|합|토익800, 한국사1, 컴활1, 사복1\n요양 6급가|전북|합|토스IH, 한국사1, 실글준2, ADsP, 사조사2, 간호사, 학교5, 직교5, 상종(1년)+병원(2년), 건보 기간제(9개월/가점있음)\n요양 6급가|전북|합|토스IM3, 한국사1, 컴활1, 실글준2, ADsP, 학교5, 직교5, 건보인턴(3개월)\n요양 6급가|전북|불|토스IM3, 한국사1, 컴활1, 실글준2, ADsP, 대병 경력(7년), 학교5, 직교5, 지역가점\n요양 6급가|전북|불|토스IM3, 한국사1, 컴활1, ADsP, 학교5, 직교5, 경험4, 공공기관 병원(2년)+상종(6년), 청년인턴(3개월)\n요양 6급가|전북|불|한국사1, 컴활1, 실글준2, ADsP, 사조사2, 사복2, 학교5, 직교5\n요양 6급가|충북|불|한국사1, 실글준2, ADsP, 학교5, 직교5, 종병(1년6개월)+타기관(9개월)\n요양 6급가|충남|합|토스IH, 한국사2, 컴활1, 실글준2, ADsP, SQLD, 학교5, 직교5, 경력(5년이상), 건보인턴\n요양 6급가|충남|합|한국사1, 컴활1, 실글2, ADsP, 회계관리1, 학교5, 직교5, 경력(2년), 지역가점\n요양 6급가|충남|불|어학있음, 한국사1, 컴활1, ADsP, 학교5, 직교5, 경력(4년)\n요양 6급가|인천경기|합|토익870, 한국사1, 실글2, ADsP, SQLD, 사조사2, 빅분기\n요양 6급가|인천경기|합|토익815, 한국사1, 실글준2, ADsP, 경력(9년), 지역가점\n요양 6급가|인천경기|합|토스IH, 한국사1, 컴활1, 실글2, ADsP, SQLD, 학교5, 직교5, 병원 경력(4년), 지역가점\n요양 6급가|인천경기|합|토스IM3, 한국사1, 컴활1, 실글준2, ADsP, 학교5, 직교5, 인턴, 기간제, 지역가점\n요양 6급가|인천경기|합|지텔프77, 한국사1, 실글2, ADsP, 정건, 경력(6년), 공공기관 인턴, 지역가점\n요양 6급가|인천경기|불|토익810, 한국사1, 실글준2, ADsP, 학교5, 직교5, 병원(7년), 지역가점\n요양 6급가|인천경기|불|토스IH, 한국사1, 컴활1, 실글2, ADsP, 학교5, 직교5, 복지관(3년)+공기업 경력(2년), 지역가점\n요양 6급가|인천경기|불|토스IH, 한국사2, 컴활1, ADsP, 병원(4년), 건보 기간제(재직중/가점없음), 지역가점\n요양 6급가|인천경기|불|토스IM3, 한국사2, 실글준2, ADsP, SQLD, 경력(4년반), 인턴(3개월/가점있음), 지역가점\n요양 6급가|인천경기|불|지텔프82, 한국사1, 컴활1, ADsP, 학교5, 직교5, 경력4, 지역가점\n요양 6급가|인천경기|불|한국사1, 컴활1, ADsP, 학교5, 직교5, 임상 경력(8년), 지역가점\n요양 6급가|인천경기|불|한국사1, 컴활1, ADsP, 사조사2, 학교5, 직교5, 상종(2년)+종병(1년)+요양(1년)\n요양 6급가|인천경기|불|한국사1, 사조사2, 정신전문요원, 학교5, 직교5, 경력(10년), 지역가점\n요양 6급가|인천경기|불|한국사1, 사복, 사무산기, 정처기, 학교5, 경력(8년), 지역가점" },
   hist: {
     office: [["행정직 6급가", [[1134,6353,409,1021,162],[1282,6123,368,1153,183],[1386,7420,398,1233,198],[1414,6834,404,1309,null]]]],
     ict: [["전산직 6급가", [[102,673,29,72,14],null,[174,978,51,135,24],[58,731,26,44,null]]]],
@@ -153,6 +154,42 @@ window.ORGS = [
   cuts: [],
   changes: ["채용인원 600명에서 374명으로 줄었습니다.", "하반기에는 기술직(안전)과 사서, 기록물관리를 뽑지 않았습니다.", "전산직 면접이 심층면접에서 과제면접으로 바뀌었습니다."],
   src: [["2026 하반기 공고", "https://job.alio.go.kr/recruitview.do?idx=305006"], ["2026 상반기", "https://job.alio.go.kr/recruitview.do?idx=297077"], ["2025 하반기", "https://job.alio.go.kr/recruitview.do?idx=289176"], ["2025 상반기", "https://job.alio.go.kr/recruitview.do?idx=282260"]]
+}
+
+,{
+  id: "khnp", name: "한국수력원자력", short: "한수원", unit: "대졸수준 신입 (합격선만 제공)", type: "cut",
+  cuts: (function () {
+    var S = "멘토직진이 합격자 제보를 모아 정리 (2026.8 서류 발표 기준)", C = "2026 하", M = "min", out = [];
+    [["office","사무","일반모집",105],["office","사무","지역모집",105],
+     ["etc","원전발전 기계","일반모집",102.5],["elec","원전발전 전기전자","일반모집",114],["etc","원전발전 원자력","일반모집",104],["etc","원전발전 화학","일반모집",119],
+     ["etc","원전ENG 기계","일반모집",107],["etc","원전ENG 기계","현장ENG모집",109],["elec","원전ENG 전기전자","일반모집",109],["elec","원전ENG 전기전자","현장ENG모집",114],
+     ["elec","수력양수 전기전자","일반모집",116],["etc","수력양수 수자원","일반모집",109],
+     ["civil","토건 토목","일반모집",109],["etc","토건 건축","일반모집",113]
+    ].forEach(function (r) { out.push([r[0], r[1], r[2], C, "서류", r[3], S, M]); });
+    return out;
+  })(),
+  changes: [], src: []
+},
+{
+  id: "kwater", name: "한국수자원공사", short: "수자원", unit: "정규직 신입 (합격선만 제공)", type: "cut",
+  cuts: (function () {
+    var S = "멘토직진이 합격자 제보를 모아 정리 (2026.5 서류 발표 기준)", C = "2026 상", out = [];
+    var T = {"행정":"office","토목":"civil","전기":"elec","기계":"etc","전산":"ict","조경":"etc","지질":"etc"};
+    [["행정",[["한강유역",84.54],["금강유역",84.09],["영섬유역",82.72],["낙동강유역",84.09]]],
+     ["토목",[["한강유역",42.22],["금강유역",46.76],["영섬유역",48.48],["낙동강유역",42.42]]],
+     ["전기",[["한강유역",87.07],["금강유역",85.85],["영섬유역",85.85],["낙동강유역",88.68]]],
+     ["기계",[["한강유역",70.6],["금강유역",75.85],["영섬유역",68.58],["낙동강유역",79.09]]],
+     ["전산",[["전국",87.17]]],["조경",[["전국",77.47]]],["지질",[["전국",50.1]]]
+    ].forEach(function (g) { g[1].forEach(function (x) { out.push([T[g[0]], g[0], x[0], C, "서류", x[1], S]); }); });
+    return out;
+  })(),
+  changes: [], src: []
+},
+{
+  id: "kosep", name: "한국남동발전", short: "남동", unit: "정규직 신입 (합격선만 제공)", type: "cut",
+  cuts: [["etc", "화학", "대졸수준", "2026 하", "서류", 135, "멘토직진이 합격자 제보를 모아 정리 (2026.9 서류 발표 기준)"],
+         ["elec", "전기", "고졸수준", "2026 하", "서류", 23, "멘토직진이 합격자 제보를 모아 정리 (2026.9 서류 발표 기준)"]],
+  changes: [], src: []
 }
 ];
 </script>
@@ -191,6 +228,9 @@ details.more summary{cursor:pointer;font-weight:800;min-height:44px;display:flex
 .btn{display:inline-flex;align-items:center;justify-content:center;font:inherit;font-weight:700;font-size:16px;min-height:46px;padding:0 18px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer;text-decoration:none}
 .btn.pri{background:var(--or);border-color:var(--or);color:#fff}
 .res{display:grid;gap:14px;align-content:start}
+.chips{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:6px}
+.chips button{font:inherit;font-weight:700;font-size:15px;min-height:46px;border:0;border-radius:10px;background:transparent;color:var(--ink);cursor:pointer;padding:0 4px}
+.chips button[aria-pressed=true]{background:var(--blue);color:#fff}
 .next{border:2px solid var(--or)}
 .next h2,.res>h2{font-size:20px;font-weight:800}
 .next ol{margin:8px 0 0;padding-left:22px}
@@ -237,6 +277,15 @@ td small{display:block;color:var(--mute);font-size:12px}
 .cta h2{font-size:20px;font-weight:800}
 .cta .row{display:flex;gap:10px;flex-wrap:wrap}
 .cta .btn{border-color:#fff}
+.notice{background:color-mix(in srgb,var(--or) 12%,var(--card));border:1px solid color-mix(in srgb,var(--or) 40%,transparent);border-radius:12px;padding:10px 14px;font-size:14px;margin:16px 0 0}
+.spec .flt{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px;margin:6px 0 10px}
+.spec select{min-height:44px;font-size:16px}
+.spec .cnt{display:flex;gap:8px;flex-wrap:wrap;margin:6px 0}
+.spec ul{list-style:none;margin:8px 0 0;padding:0;font-size:14px}
+.spec li{padding:7px 0;border-bottom:1px solid var(--line);line-height:1.5}
+.spec li b{display:inline-block;min-width:2.4em;font-weight:800}
+.spec li.f b{color:var(--no)}.spec li.p b{color:var(--ok)}
+.spec .more{margin-top:8px}
 footer{padding:20px 0 40px}
 .jump{display:none}
 @media(max-width:860px){.jump{display:flex;position:fixed;left:16px;right:16px;bottom:calc(14px + env(safe-area-inset-bottom));z-index:5;box-shadow:0 8px 24px rgba(0,0,0,.25)}.jump[hidden]{display:none}}
@@ -250,7 +299,7 @@ footer ul{padding-left:20px;font-size:14px;color:var(--mute)}
   <p>어학, 자격증, 출신 지역을 넣으면 기관별 서류 예상 점수, 지난 공채 합격선, 단계별 경쟁률을 한 번에 보여줍니다. 입력값은 이 기기에만 저장됩니다.</p>
 </div></header>
 
-<main class="wrap"><div class="grid">
+<main class="wrap"><p class="notice">합격선과 합격자 스펙 사례는 합격자 제보를 모아 주기적으로 업데이트합니다. 아직 모든 기관과 직렬의 자료가 모이지 않았고, 실제와 완벽하게 일치하지 않을 수 있습니다.</p><div class="grid">
 <form class="panel form" id="f" autocomplete="off" onsubmit="return false">
   <fieldset>
     <legend>희망 직렬</legend>
@@ -308,14 +357,18 @@ footer ul{padding-left:20px;font-size:14px;color:var(--mute)}
 <section class="res" id="results" aria-live="polite">
   <div class="panel next" id="next"></div>
   <h2 style="margin-top:6px">기관별 결과 <span class="small" id="cnt"></span></h2>
+  <div class="chips" role="group" aria-label="직렬 바꾸기">
+    <button type="button" data-t="office">사무, 행정</button><button type="button" data-t="elec">전기</button><button type="button" data-t="civil">토목</button><button type="button" data-t="ict">ICT, 전산</button>
+  </div>
+  <p class="small" id="hint" style="margin:-6px 0 0;color:#c25a00" hidden>기사 자격증을 넣으셨네요. 기술직이라면 위 버튼에서 직렬을 바꿔야 기술직 점수와 합격선이 보입니다.</p>
   <p class="small" style="margin:-8px 0 0">기관을 누르면 점수 내역, 합격선, 경쟁률이 펼쳐집니다.</p>
   <div id="orgs" style="display:grid;gap:12px"></div>
   <div class="cta">
     <h2>점수 다음은 전략입니다</h2>
-    <p style="margin:0;opacity:.92">어느 기관, 어느 지역에 넣어야 붙을 확률이 높은지, 지금 무엇부터 해야 하는지 1:1로 정리해 드립니다.</p>
+    <p style="margin:0;opacity:.92">스펙은 앞으로 채우면 되는데... 전략은 어떻게 세워야 할까요? 정보가 없는 기관은 어떻게 준비해야 할까요? 내 자소서는 잘 쓴 게 맞을까요?</p>
     <div class="row">
-      <a class="btn pri" id="l_road" href="#">1:1 취업 로드맵 상담</a>
-      <a class="btn" id="l_rev" href="#">자소서 진단 보고서</a>
+      <a class="btn pri" id="l_road" href="#" target="_blank" rel="noopener">1:1 취업 로드맵 상담 받으러 가기</a>
+      <a class="btn" id="l_rev" href="#" target="_blank" rel="noopener">자소서 진단 보고서 신청하러 가기</a>
     </div>
   </div>
 </section>
@@ -325,12 +378,13 @@ footer ul{padding-left:20px;font-size:14px;color:var(--mute)}
   <h2 style="font-size:17px">계산 기준과 한계</h2>
   <ul>
     <li id="upd"></li>
+    <li>합격선과 합격자 스펙 사례는 제보를 받는 대로 주기적으로 업데이트합니다. 자료가 완전하지 않을 수 있습니다.</li>
     <li>점수는 각 기관 공고문의 서류전형 기준으로 계산한 예상치입니다. 다음 공고에서 바뀔 수 있으니 지원 전 반드시 원문 공고를 확인하세요.</li>
     <li>합격선은 멘토직진이 합격자 제보를 모아 정리한 비공식 수치입니다. 기관이 공식 발표한 값이 아니므로 실제 합격선과 완벽하게 일치하지 않을 수 있습니다. 같은 기관이라도 지역, 권역, 회차마다 달라집니다.</li>
     <li>경쟁률은 잡알리오 전형단계별 채용정보(공식)입니다. 통과율은 합격 인원 나누기 응시 인원, 최종 경쟁률은 서류 응시 인원 나누기 최종 합격 인원입니다.</li>
     <li>장애인, 보훈, 저소득층 같은 법정 우대와 고급자격증은 계산에서 뺐습니다.</li>
   </ul>
-  <p class="small">만든 사람: 멘토직진 (공기업 취업 상담 1,500명 이상) <a id="l_prof" href="#">프로필 링크</a></p>
+  <p class="small">만든 사람: 멘토직진 (공기업 취업 상담 1,500명 이상) <a id="l_prof" href="#" target="_blank" rel="noopener">프로필 링크</a></p>
 </div></footer>
 
 <script>
@@ -352,10 +406,11 @@ footer ul{padding-left:20px;font-size:14px;color:var(--mute)}
     ids.forEach(function (i) { var e = $(i); s[i] = e.type === "checkbox" ? e.checked : (NUM[i] || i.indexOf("L_") === 0 ? (parseFloat(e.value) || 0) : e.value); });
     s.toeic = Math.max(0, Math.min(990, s.toeic)); return s;
   }
-  function results(s) { var o = {}; window.ORGS.forEach(function (g) { try { o[g.id] = g.calc(s, s.track, H); } catch (e) { o[g.id] = []; } }); return o; }
+  function results(s) { var o = {}; window.ORGS.forEach(function (g) { try { o[g.id] = g.calc ? g.calc(s, s.track, H) : [{ field: "-", cutOnly: true }]; } catch (e) { o[g.id] = []; } }); return o; }
 
   function pc(a, b) { return b ? Math.round(a / b * 100) + "%" : "-"; }
   function histHtml(g, track) {
+    if (!g.hist || !Object.keys(g.hist).length) return '<p class="note">경쟁률 데이터는 준비 중입니다.</p>';
     var rows = (g.hist && g.hist[track]) || [];
     if (!rows.length) return '<p class="note">최근 4번 공채에서 이 직렬 모집이 없었습니다.</p>';
     return rows.map(function (r) {
@@ -368,14 +423,14 @@ footer ul{padding-left:20px;font-size:14px;color:var(--mute)}
     }).join("");
   }
   function cutHtml(g, track, res) {
-    var list = (g.cuts || []).filter(function (c) { return c[0] === track; });
-    if (!list.length) return '<p class="note">아직 모은 합격선이 없습니다.</p>';
+    var list = g.calc ? (g.cuts || []).filter(function (c) { return c[0] === track; }) : (g.cuts || []).slice().sort(function (a, b) { return (b[0] === track) - (a[0] === track); });
+    if (!list.length) return '<p class="note">' + (g.specs ? '이 기관은 서류 배점과 합격선을 공개하지 않아, 아래 합격자 스펙 사례로 대신 보여드립니다.' : '아직 모은 합격선이 없습니다.') + '</p>';
     return '<ul>' + list.map(function (c) {
       var r = res.filter(function (x) { return x.field === c[1]; })[0] || (res.length === 1 ? res[0] : null);
       var special = /보훈|장애|SW/.test(c[2]);
       var my = (r && !special && c[4] === "서류" && r.total != null) ? r.total : null, d = my == null ? null : my - c[5];
       var near = d != null && Math.abs(d) <= 3;
-      return '<li' + (near ? ' class="near"' : '') + '><span>' + esc(c[2]) + ' ' + esc(c[1]) + ' <span class="small">' + esc(c[3]) + ' ' + esc(c[4]) + '</span></span><span class="v">' + esc(c[5]) + '점</span>' +
+      return '<li' + (near ? ' class="near"' : '') + '><span>' + esc(c[2]) + ' ' + esc(c[1]) + ' <span class="small">' + esc(c[3]) + ' ' + esc(c[4]) + (c[7] === 'min' ? ', 합격 제보 중 최저' : '') + '</span></span><span class="v">' + esc(c[5]) + '점</span>' +
         (d == null ? '' : '<span class="d">내 예상 ' + f1(my) + '점, <span class="' + (d >= 0 ? 'up' : 'dn') + '">' + (d >= 0 ? '+' : '') + f1(d) + '점</span></span>') + '</li>';
     }).join("") + '</ul><p class="note">출처: ' + esc(list[0][6]) + '. 공식 발표 값이 아니므로 실제 합격선과 완벽하게 일치하지 않을 수 있습니다.</p>';
   }
@@ -387,6 +442,7 @@ footer ul{padding-left:20px;font-size:14px;color:var(--mute)}
     var head = "", body = "";
     res.forEach(function (r, idx) {
       if (r.na) { head = '<span class="tag mid">' + esc(r.na) + '</span>'; body += '<p class="note">' + esc(r.na) + '</p>'; return; }
+      if (r.cutOnly) { var nc = (g.cuts || []).length, nm = (g.cuts || []).filter(function (c) { return c[0] === s.track; }).length; head = '<span class="tag mid">합격선 ' + nc + '건</span>' + (nm ? '<span class="tag ok">선택한 직렬 ' + nm + '건</span>' : ''); body += '<p class="note">이 기관은 합격선만 제공합니다. 점수 계산과 경쟁률은 준비 중이며, 직렬마다 점수 만점이 달라 숫자를 직렬끼리 비교하면 안 됩니다.</p>'; return; }
       var tag;
       if (r.check) tag = r.ok ? '<span class="tag ok">지원 자격 충족</span>' : '<span class="tag no">' + esc(r.bad) + '</span>';
       else if (!r.ok) tag = '<span class="tag no">' + esc(r.bad) + '</span>';
@@ -400,18 +456,44 @@ footer ul{padding-left:20px;font-size:14px;color:var(--mute)}
         '<table>' + r.lines.map(function (l) { return '<tr><td>' + esc(l[0]) + '</td><td class="r">' + esc(l[1]) + '</td></tr>'; }).join("") + '</table>' +
         (idx === res.length - 1 && r.note ? '<p class="note">' + esc(r.note) + '</p>' : '');
     });
-    var main = res.filter(function (r) { return !r.na && !r.check; })[0];
-    var big = main ? (main.lo != null ? f1(main.lo) + '~' + f1(main.hi) : f1(main.total)) : (res[0] && res[0].check ? (res[0].value + '개') : '-');
+    var main = res.filter(function (r) { return !r.na && !r.check && !r.cutOnly; })[0];
+    var big = main ? (main.lo != null ? f1(main.lo) + '~' + f1(main.hi) : f1(main.total)) : (res[0] && res[0].check ? (res[0].value + '개') : '');
     var bigSub = main ? '/ ' + main.max + '점' : (res[0] && res[0].check ? '우대 항목' : '');
-    body += '<h3 class="sec">지난 합격선 (합격자 제보, 비공식)</h3><div class="cut">' + cutHtml(g, s.track, res) + '</div>' +
+    body += '<h3 class="sec">지난 합격선 (합격자 제보, 비공식)</h3><div class="cut">' + cutHtml(g, s.track, res) + '</div>' + specHtml(g) +
       '<h3 class="sec">최근 4번 공채 경쟁률 (공식)</h3>' + histHtml(g, s.track) +
       (g.changes && g.changes.length ? '<h3 class="sec">최근 공고에서 달라진 점</h3><ul class="chg">' + g.changes.map(function (x) { return '<li>' + esc(x) + '</li>'; }).join("") + '</ul>' : '') +
-      '<p class="note">공고 원문: ' + g.src.map(function (x) { return '<a href="' + esc(x[1]) + '" target="_blank" rel="noopener">' + esc(x[0]) + '</a>'; }).join(", ") + '</p>';
+      ((g.src && g.src.length) ? '<p class="note">공고 원문: ' + g.src.map(function (x) { return '<a href="' + esc(x[1]) + '" target="_blank" rel="noopener">' + esc(x[0]) + '</a>'; }).join(", ") + '</p>' : '');
     return '<details class="org" data-id="' + g.id + '"' + (open ? ' open' : '') + '><summary><div><div class="nm">' + esc(g.name) + '</div><div class="un">' + esc(g.unit) + '</div></div><div class="sc"><b>' + big + '</b> <span class="small">' + bigSub + '</span></div><div class="sum">' + head + '<span class="chev" aria-hidden="true">▼</span></div></summary><div class="body">' + body + '</div></details>';
   }
+
+  var specSel = {};
+  function parseSpecs(g) { if (!g.specs) return []; if (!g._sp) g._sp = g.specs.text.split("\n").map(function (l) { var p = l.split("|"); return { job: p[0], reg: p[1], ok: p[2] === "합", t: p.slice(3).join("|") }; }); return g._sp; }
+  var IND = [["한국사 1급", /한국사1/], ["컴활 1급", /컴활1/], ["ADsP", /ADsP/], ["SQLD", /SQLD/], ["사회조사분석사", /사조사/], ["지역, 권역 가점", /지역가점|지역인재|강원인재|모집권역/], ["인턴 경험", /인턴/], ["교육 항목 만점", /학교5.*직교5|교육full|학교full/]];
+  function specHtml(g) {
+    var all = parseSpecs(g); if (!all.length) return "";
+    var jobs = [], regs = [];
+    all.forEach(function (r) { if (jobs.indexOf(r.job) < 0) jobs.push(r.job); });
+    var sel = specSel[g.id] || (specSel[g.id] = { job: jobs[0], reg: "전체" });
+    all.forEach(function (r) { if (r.job === sel.job && regs.indexOf(r.reg) < 0) regs.push(r.reg); });
+    if (sel.reg !== "전체" && regs.indexOf(sel.reg) < 0) sel.reg = "전체";
+    var rows = all.filter(function (r) { return r.job === sel.job && (sel.reg === "전체" || r.reg === sel.reg); });
+    var P = rows.filter(function (r) { return r.ok; }), F = rows.filter(function (r) { return !r.ok; });
+    var pc2 = function (arr, re) { return arr.length ? Math.round(arr.filter(function (r) { return re.test(r.t); }).length / arr.length * 100) + "%" : "-"; };
+    var list = P.concat(F);
+    return '<h3 class="sec">합격자 스펙 사례 (' + esc(g.specs.cyc) + ', 합격자 제보)</h3><div class="spec">' +
+      '<div class="flt"><select data-spec="job" data-org="' + g.id + '" aria-label="직렬">' + jobs.map(function (j) { return '<option' + (j === sel.job ? ' selected' : '') + '>' + esc(j) + '</option>'; }).join("") + '</select>' +
+      '<select data-spec="reg" data-org="' + g.id + '" aria-label="모집권역"><option' + (sel.reg === "전체" ? ' selected' : '') + '>전체</option>' + regs.map(function (r) { return '<option' + (r === sel.reg ? ' selected' : '') + '>' + esc(r) + '</option>'; }).join("") + '</select></div>' +
+      '<div class="cnt"><span class="tag ok">합격 ' + P.length + '건</span><span class="tag no">불합격 ' + F.length + '건</span></div>' +
+      (P.length + F.length >= 4 ? '<table><tr><th>보유 비율</th><th class="r">합격자</th><th class="r">불합격자</th></tr>' + IND.map(function (x) { return '<tr><td>' + x[0] + '</td><td class="r">' + pc2(P, x[1]) + '</td><td class="r">' + pc2(F, x[1]) + '</td></tr>'; }).join("") + '</table><p class="note">제보된 사례만으로 계산한 비율이라 표본이 적을 수 있습니다.</p>' : '') +
+      '<ul>' + list.map(function (r, i) { return '<li class="' + (r.ok ? 'p' : 'f') + '"' + (i >= 12 && !(sel.showAll) ? ' hidden' : '') + '><b>' + (r.ok ? '합격' : '불합격') + '</b> ' + (sel.reg === "전체" ? '<span class="small">' + esc(r.reg) + '</span> ' : '') + esc(r.t) + '</li>'; }).join("") + '</ul>' +
+      (list.length > 12 && !sel.showAll ? '<button type="button" class="btn more" data-spec="all" data-org="' + g.id + '">사례 ' + (list.length - 12) + '건 더 보기</button>' : '') +
+      '<p class="note">학교5, 직교5는 학교교육과 직업교육 항목 점수, 사조사는 사회조사분석사, 투운사는 투자자산운용사, 정처기는 정보처리기사, 빅분기는 빅데이터분석기사, 상종과 종병, 대병은 상급종합, 종합, 대학병원을 뜻합니다. ' + esc(g.specs.src) + '.</p></div>';
+  }
+  $("orgs").addEventListener("change", function (e) { var t = e.target; if (!t.dataset || !t.dataset.spec) return; var s = specSel[t.dataset.org]; if (!s) return; if (t.dataset.spec === "job") { s.job = t.value; s.reg = "전체"; } else s.reg = t.value; s.showAll = false; run(); });
+  $("orgs").addEventListener("click", function (e) { var t = e.target; if (!t.dataset || t.dataset.spec !== "all") return; specSel[t.dataset.org].showAll = true; run(); });
   function scoreSum(s) {
     var R = results(s), t = 0;
-    window.ORGS.forEach(function (g) { (R[g.id] || []).forEach(function (r, i, a) { if (r.na) return; if (r.check) t += (r.value || 0) * 1.5; else t += Math.min(r.pass ? Math.min(r.total, r.pass) : (r.lo + r.hi) / 2, 999) / a.length; }); });
+    window.ORGS.forEach(function (g) { (R[g.id] || []).forEach(function (r, i, a) { if (r.na || r.cutOnly) return; if (r.check) t += (r.value || 0) * 1.5; else t += Math.min(r.pass ? Math.min(r.total, r.pass) : (r.lo + r.hi) / 2, 999) / a.length; }); });
     return t;
   }
   function renderNext(s) {
@@ -425,7 +507,7 @@ footer ul{padding-left:20px;font-size:14px;color:var(--mute)}
       var R0 = results(s), R1 = results(x), parts = [];
       window.ORGS.forEach(function (g) {
         var a = R0[g.id] || [], b = R1[g.id] || [];
-        if (!a[0] || a[0].na) return;
+        if (!a[0] || a[0].na || a[0].cutOnly) return;
         if (a[0].check) { var dc = (b[0].value || 0) - (a[0].value || 0); if (dc > 0) parts.push(g.short + " 우대 +" + dc + "개"); return; }
         var da = 0; a.forEach(function (r, i) { da += ((b[i].lo != null ? (b[i].lo + b[i].hi) / 2 : b[i].total) - (r.lo != null ? (r.lo + r.hi) / 2 : r.total)) / a.length; });
         if (da > 0.05) parts.push(g.short + " +" + f1(da));
@@ -442,6 +524,8 @@ footer ul{padding-left:20px;font-size:14px;color:var(--mute)}
     Array.prototype.forEach.call(document.querySelectorAll("details.org"), function (d) { openSet[d.dataset.id] = d.open; });
     renderNext(s);
     $("cnt").textContent = window.ORGS.length + "곳";
+    Array.prototype.forEach.call(document.querySelectorAll(".chips button"), function (b) { b.setAttribute("aria-pressed", b.dataset.t === s.track ? "true" : "false"); });
+    $("hint").hidden = !(s.track === "office" && LIC.some(function (l) { return H.lv(s, l[0]) > 0; }));
     $("orgs").innerHTML = window.ORGS.map(function (g, i) { return orgHtml(g, R[g.id] || [], s, openSet[g.id] != null ? openSet[g.id] : false); }).join("");
     if (s.track !== "office") $("techbox").open = true;
   }
@@ -451,6 +535,7 @@ footer ul{padding-left:20px;font-size:14px;color:var(--mute)}
   function save() { try { var o = {}; ids.forEach(function (i) { var e = $(i); o[i] = e.type === "checkbox" ? e.checked : e.value; }); localStorage.setItem(KEY, JSON.stringify(o)); } catch (e) {} }
   var init = {}; ids.forEach(function (i) { var e = $(i); init[i] = e.type === "checkbox" ? e.checked : e.value; });
   try { var sv = JSON.parse(localStorage.getItem(KEY) || "null"); if (sv) ids.forEach(function (i) { if (i in sv) { var e = $(i); if (e.type === "checkbox") e.checked = !!sv[i]; else e.value = sv[i]; } }); } catch (e) {}
+  document.querySelector(".chips").addEventListener("click", function (e) { var t = e.target.closest("button"); if (!t) return; $("track").value = t.dataset.t; run(); });
   $("f").addEventListener("input", run); $("f").addEventListener("change", run);
   $("reset").addEventListener("click", function () { ids.forEach(function (i) { var e = $(i); if (e.type === "checkbox") e.checked = init[i]; else e.value = init[i]; }); run(); });
   run();
