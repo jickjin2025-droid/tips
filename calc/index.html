@@ -1,0 +1,461 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>공기업 서류 합격 계산기 | 멘토직진</title>
+<meta name="description" content="어학, 자격증, 출신 지역을 넣으면 공기업별 서류 예상 점수와 지난 공채 합격선, 단계별 경쟁률을 보여주는 무료 계산기입니다.">
+<meta property="og:title" content="공기업 서류 합격 계산기 | 멘토직진">
+<meta property="og:description" content="내 스펙으로 서류 몇 점일까? 기관별 예상 점수, 지난 합격선, 경쟁률을 한 번에.">
+<meta property="og:type" content="website">
+<meta name="theme-color" content="#0047AB">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/static/pretendard.min.css">
+<script>
+/* =====================================================================
+   기관 데이터 (기관을 추가할 때는 이 블록만 고치면 됩니다)
+   - UPDATED: 화면에 보이는 기준일
+   - ORGS 배열에 기관 하나당 객체 하나
+     id, name, unit(채용 단위), type("points": 점수 계산 / "check": 기준 확인)
+     calc(s, track): 점수나 기준 충족 결과를 돌려주는 함수
+     hist: 직렬별 단계 인원 [서류합격, 서류응시, 필기합격, 필기응시, 최종합격 또는 null]
+     cuts: 합격선 [직렬, 세부분야, 지역, 회차, 단계, 점수, 출처]
+     changes: 최근 공고에서 달라진 점, src: 출처 [이름, 주소]
+   ===================================================================== */
+window.UPDATED = "2026.12.11";
+window.CYC = ["2025 상", "2025 하", "2026 상", "2026 하"];
+window.LINKS = {
+  roadmap: "https://www.latpeed.com/products/d3_DN",
+  review: "https://www.latpeed.com/products/zkGRu",
+  profile: "https://litt.ly/2ndlife_start"
+};
+window.ORGS = [
+{
+  id: "kepco", name: "한국전력공사", short: "한전", unit: "4직급 대졸수준", type: "points",
+  calc: function (s, track, H) {
+    var fields = track === "elec" ? ["배전", "송변전"] : track === "civil" ? ["토목"] : track === "ict" ? ["ICT"] : ["사무"];
+    var PTS = {
+      "배전": {elec:[10,5],elecw:[10,5],safe:[10,5],elx:[8,3],qm:[8,3],fire:[8,3],ren:[8,3]},
+      "송변전": {elec:[10,5],elecw:[10,5],safe:[8,3],elx:[8,3],qm:[8,3],fire:[8,3],ren:[8,3]},
+      "ICT": {elx:[10,5],tel:[10,5],ip:[10,5],sec:[10,5],bd:[10,5],qm:[8,3],safe:[8,3],adsp:[5,5],sqld:[5,5]},
+      "토목": {civ:[10,5],mat:[10,5],surv:[10,5],safe:[10,5],csafe:[10,5],land:[8,3],urb:[8,3],arch:[8,3],conc:[8,3],qm:[8,3]}
+    };
+    var PASS = {"사무":120,"배전":130,"송변전":130,"ICT":120,"토목":120};
+    return fields.map(function (f) {
+      var tech = f !== "사무", cap = tech ? 40 : 20, top = tech ? 800 : 850;
+      var lang = Math.min(s.toeic / top, 1) * 100;
+      var g = s.spkG, sp = s.spkT === "ts" ? (tech ? g >= 4 : g >= 5) : s.spkT === "op" ? (tech ? g >= 3 : g >= 4) : false;
+      var it = f !== "ICT" && (s.cpa1 || H.lv(s, "ip") > 0 || s.adsp || s.sqld || s.oas);
+      var rows = [["한국사 3급 이상", s.hist >= 1 && s.hist <= 3], ["국어능력", s.kor >= 1], ["IT 자격", it], ["외국어 말하기", sp]]
+        .filter(function (x) { return x[1]; }).map(function (x) { return [x[0], 5]; });
+      if (tech) {
+        var ser = [], tb = PTS[f];
+        Object.keys(tb).forEach(function (k) {
+          var v = (k === "adsp" || k === "sqld") ? (s[k] ? tb[k][0] : 0) : (H.lv(s, k) === 2 ? tb[k][0] : H.lv(s, k) === 1 ? tb[k][1] : 0);
+          if (v) ser.push([H.licName(k), v]);
+        });
+        ser.sort(function (a, b) { return b[1] - a[1]; });
+        rows = rows.concat(ser.slice(0, 2));
+      }
+      var raw = rows.reduce(function (a, b) { return a + b[1]; }, 0), lic = Math.min(raw, cap);
+      var max = 100 + cap, rp = s.school === "jn" ? 3 : s.school === "metro" ? 0 : 1, reg = max * rp / 100;
+      return {
+        field: f, total: lang + lic + reg, max: max, pass: PASS[f], ok: s.toeic >= 700,
+        bad: s.toeic < 700 ? "TOEIC 700 미만은 지원 불가" : "",
+        lines: [["외국어 (TOEIC 나누기 " + top + ")", H.f1(lang)], ["자격증 가점 (상한 " + cap + ")" + (rows.length ? ": " + rows.map(function (x) { return x[0] + " " + x[1]; }).join(", ") : ""), lic], ["지역인재 " + rp + "% (추정)", H.f1(reg)]],
+        note: "1차 전원 합격 기준 " + PASS[f] + "점은 공고문 기준입니다. 같은 종류 자격은 상위 등급 하나, 계열 자격은 최대 2개까지 인정합니다."
+      };
+    });
+  },
+  hist: {
+    office: [["사무(일반)", [[3109,6442,129,2291,60],[4215,6687,199,2652,81],[5138,7747,224,3516,98],[5792,9884,324,3944,110]]]],
+    elec: [["배전", [[854,861,99,647,48],[1262,1262,222,953,101],[1059,1608,216,869,102],[2084,3178,384,1707,178]]], ["송변전", [[2219,2641,230,1654,114],[2295,2668,340,1650,157],[2072,2808,347,1606,164],[1533,1969,233,1138,106]]]],
+    civil: [["토목", [[676,985,34,448,17],[676,953,58,372,23],[724,968,46,454,16],[1057,1443,74,660,32]]]],
+    ict: [["ICT(일반)", [[1003,1597,88,696,43],[1047,1669,92,599,37],[1243,1832,58,648,21],[1873,2636,124,1009,56]]]]
+  },
+  cuts: (function () {
+    var S = "멘토직진이 합격자 제보를 모아 정리 (2026.9.23 서류 발표 기준)", C = "2026 하", out = [];
+    var T = {"사무":"office","배전":"elec","송변전":"elec","ICT":"ict","토목":"civil"};
+    [["전국권 일반",[["사무",115],["배전",131],["송변전",134],["ICT",125],["토목",130]]],
+     ["전국권 이전지역인재",[["사무",108],["배전",124.88],["송변전",133],["ICT",123.63]]],
+     ["강원",[["사무",105],["배전",121],["송변전",124.13],["토목",121]]],
+     ["충북",[["사무",106.88],["배전",126],["송변전",131]]],
+     ["대전세종충남",[["사무",111],["배전",131],["송변전",131],["토목",124]]],
+     ["전북",[["사무",104.53],["배전",131],["송변전",131],["ICT",125]]],
+     ["경북",[["사무",111],["배전",121],["송변전",130],["ICT",126]]],
+     ["경남",[["사무",111],["배전",128],["송변전",131],["ICT",126]]],
+     ["제주",[["송변전",131]]],
+     ["전국권 보훈",[["사무",82.94]]],
+     ["전국권 SW특화",[["ICT",125]]]
+    ].forEach(function (r) { r[1].forEach(function (x) { out.push([T[x[0]], x[0], r[0], C, "서류", x[1], S]); }); });
+    return out;
+  })(),
+  changes: ["채용인원 415명에서 490명으로 늘었습니다.", "면접 배점이 직무 60, 경험 40에서 직무 50, 경험 50으로 바뀌었습니다.", "하반기에는 보훈 분야가 따로 생겼고 건축은 뽑지 않았습니다."],
+  src: [["2026 하반기 공고", "https://job.alio.go.kr/recruitview.do?idx=304551"], ["2026 상반기 공고", "https://job.alio.go.kr/recruitview.do?idx=297941"], ["2025 하반기", "https://job.alio.go.kr/recruitview.do?idx=290666"], ["2025 상반기", "https://job.alio.go.kr/recruitview.do?idx=282702"]]
+},
+{
+  id: "lh", name: "한국토지주택공사", short: "LH", unit: "5급 채용형 인턴", type: "points",
+  calc: function (s, track, H) {
+    var nm = {office:"일반행정", elec:"전기", civil:"토목", ict:"전산"}[track];
+    var lang = s.toeic < 565 ? 28 : s.toeic / 990 * 70;
+    var tech = track === "elec" || track === "civil";
+    var gisa = H.LIC.filter(function (l) { return H.lv(s, l[0]) === 2; }).length;
+    var job = track === "ict" ? 12 : tech ? (gisa >= 2 ? 12 : 4.8) : ((s.kor >= 1 || s.lhjob) ? 12 : 4.8);
+    var it = track === "ict" ? 6 : ((s.cpa1 || s.cpa2 || H.lv(s, "ip") > 0 || s.oas) ? 6 : 2.4);
+    var hist = (s.hist === 1 || s.hist === 2) ? 6 : 2.4, drv = s.drive ? 2 : 0.8, extra = s.school === "gn" ? 5 : 0;
+    var base = lang + job + it + hist + drv + extra;
+    return [{
+      field: nm, total: base + 2.8, lo: base + 1.6, hi: base + 4, max: 100, pass: null, ok: true,
+      lines: [["어학 (TOEIC 나누기 990 곱하기 70, 565 미만은 28)", H.f1(lang)], ["직무능력 " + (track === "office" ? "(국어능력 또는 주거복지사, 보상관리사)" : track === "ict" ? "(전산 만점)" : "(기사 2개 이상)"), H.f1(job) + " / 12"], ["IT 자격", H.f1(it) + " / 6"], ["한국사 2급 이상", H.f1(hist) + " / 6"], ["영어말하기 또는 제2외국어 (기준 확인 중)", "1.6~4"], ["운전면허", H.f1(drv) + " / 2"]].concat(extra ? [["이전지역인재(경남, 울산) 가산", "+5"]] : []),
+      note: (tech || track === "ict" ? "기술직과 전산은 모집 직무의 지원자격 자격증이 있어야 지원할 수 있습니다. " : "") + "한국사는 2급 이상만 인정합니다. 없는 항목은 만점의 40%를 기본점수로 넣었습니다."
+    }];
+  },
+  hist: {
+    office: [["5급 일반행정", [[1881,7295,130,1169,59],[578,5258,41,263,18],[1904,7189,135,1045,60],[1340,7401,96,864,null]]]],
+    elec: [["5급 전기", [[307,918,26,156,10],[257,777,24,111,8],[450,960,32,173,15],[594,1286,39,313,null]]]],
+    civil: [["5급 토목", [[1728,1748,148,1076,72],[710,1221,50,380,22],[1447,1594,111,750,49],[1372,1543,94,819,null]]]],
+    ict: [["5급 전산", [[284,924,23,161,8],[140,1018,10,78,4],[92,1034,8,40,3],[62,1161,8,37,null]]]]
+  },
+  cuts: [],
+  changes: ["채용인원 262명에서 235명으로 줄었습니다(5, 6급 합계).", "서류 배점(어학 70, 자격증 등 30)과 30배수는 그대로입니다.", "전문직에 국가유산 직무가 추가되었습니다."],
+  src: [["2026 하반기 공고", "https://job.alio.go.kr/recruitview.do?idx=304958"], ["2026 상반기", "https://job.alio.go.kr/recruitview.do?idx=299031"], ["2025 하반기", "https://job.alio.go.kr/recruitview.do?idx=290832"], ["2025 상반기", "https://job.alio.go.kr/recruitview.do?idx=290835"]]
+},
+{
+  id: "nhis", name: "국민건강보험공단", short: "건보", unit: "6급가 신규직원", type: "check",
+  calc: function (s, track, H) {
+    if (track !== "office" && track !== "ict") return [{field: "-", na: "최근 하반기 공고에는 이 직렬 모집이 없었습니다."}];
+    var lang = s.toeic >= 800 || (s.spkT && s.spkG >= 3);
+    var certs = [];
+    if (s.hist >= 1 && s.hist <= 3) certs.push("한국사 3급 이상");
+    if (s.kor >= 2) certs.push("KBS 한국어 2급 이상");
+    if (s.cpa1) certs.push("컴활 1급");
+    if (s.adsp) certs.push("ADsP");
+    if (s.sqld) certs.push("SQLD");
+    if (H.lv(s, "ip") === 2) certs.push("정보처리기사");
+    if (H.lv(s, "bd") === 2) certs.push("빅데이터분석기사");
+    var add = [];
+    if (s.resid && track !== "ict") add.push(["모집권역 거주", 1]);
+    if (s.school === "gw") add.push(["이전지역(강원)인재", 3]);
+    if (s.intern) add.push(["타 공공기관 청년인턴", 1]);
+    var elig = track === "office" || H.lv(s, "ip") === 2 || H.lv(s, "tel") === 2;
+    return [{
+      field: track === "ict" ? "전산직" : "행정직", check: true, ok: elig, value: certs.length + (lang ? 1 : 0),
+      bad: elig ? "" : "전산직 필수 자격(정보처리, 정보통신, 컴퓨터시스템 기사) 없음",
+      lines: [["우대 어학 (TOEIC 800, 말하기 IM3 이상)", lang ? "충족" : "미충족"], ["우대 자격" + (certs.length ? ": " + certs.join(", ") : ""), certs.length + "개"], ["가점" + (add.length ? ": " + add.map(function (a) { return a[0] + " " + a[1] + "%"; }).join(", ") : ""), add.reduce(function (a, b) { return a + b[1]; }, 0) + "%"]],
+      note: "건보는 서류 배점을 공개하지 않아 점수 대신 우대 기준 충족 여부만 보여줍니다. 서류 7배수 선발입니다."
+    }];
+  },
+  hist: {
+    office: [["행정직 6급가", [[1134,6353,409,1021,162],[1282,6123,368,1153,183],[1386,7420,398,1233,198],[1414,6834,404,1309,null]]]],
+    ict: [["전산직 6급가", [[102,673,29,72,14],null,[174,978,51,135,24],[58,731,26,44,null]]]],
+    elec: [["기술직 전기 6급가", [null,[21,152,6,13,3],null,null]]],
+    civil: []
+  },
+  cuts: [],
+  changes: ["채용인원 600명에서 374명으로 줄었습니다.", "하반기에는 기술직(안전)과 사서, 기록물관리를 뽑지 않았습니다.", "전산직 면접이 심층면접에서 과제면접으로 바뀌었습니다."],
+  src: [["2026 하반기 공고", "https://job.alio.go.kr/recruitview.do?idx=305006"], ["2026 상반기", "https://job.alio.go.kr/recruitview.do?idx=297077"], ["2025 하반기", "https://job.alio.go.kr/recruitview.do?idx=289176"], ["2025 상반기", "https://job.alio.go.kr/recruitview.do?idx=282260"]]
+}
+];
+</script>
+<style>
+:root{--bg:#f5f7fb;--card:#fff;--ink:#10223a;--mute:#5a6b85;--line:#dfe5ef;--blue:#0047AB;--soft:#e8effa;--or:#FF7A00;--ok:#0b7a4b;--no:#b42318}
+@media (prefers-color-scheme:dark){:root{--bg:#0b1220;--card:#121b2e;--ink:#e8eefb;--mute:#a3b3cd;--line:#26344f;--soft:#16264a;--ok:#5fd39c;--no:#ff8a80}}
+*{box-sizing:border-box;min-width:0}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 Pretendard,"Apple SD Gothic Neo","Malgun Gothic","맑은 고딕",system-ui,sans-serif;overflow-x:hidden;word-break:keep-all;overflow-wrap:anywhere}
+a{color:inherit}
+h1,h2,h3{line-height:1.25;margin:0}
+.wrap{max-width:1120px;margin:0 auto;padding:0 16px}
+.small{font-size:14px;color:var(--mute)}
+:focus-visible{outline:3px solid var(--or);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+header{background:var(--blue);color:#fff;padding:28px 0 26px}
+header .brand{font-weight:800;font-size:14px;opacity:.85}
+header h1{font-size:clamp(26px,6vw,40px);font-weight:800;margin:6px 0 8px}
+header p{margin:0;opacity:.92;max-width:60ch}
+.grid{display:grid;grid-template-columns:minmax(0,360px) minmax(0,1fr);gap:20px;padding:20px 0}
+@media(max-width:860px){.grid{grid-template-columns:minmax(0,1fr)}}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px}
+.form{position:sticky;top:12px;align-self:start}
+@media(max-width:860px){.form{position:static}}
+fieldset{border:0;margin:0 0 14px;padding:0}
+legend{font-weight:800;font-size:16px;margin-bottom:6px;padding:0}
+label{display:block;font-size:15px;margin:10px 0 4px}
+select,input[type=number]{width:100%;font:inherit;font-size:16px;padding:10px 12px;min-height:46px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink)}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
+.ck{display:flex;align-items:center;gap:10px;min-height:44px;margin:0;font-size:16px;cursor:pointer}
+.ck input{width:22px;height:22px;accent-color:var(--blue);flex:none}
+details.more{border-top:1px solid var(--line);margin-top:6px;padding-top:6px}
+details.more summary{cursor:pointer;font-weight:800;min-height:44px;display:flex;align-items:center}
+.lic{display:grid;grid-template-columns:minmax(0,1fr) 120px;gap:6px 10px;align-items:center;font-size:15px}
+.lic select{min-height:42px;padding:6px 8px}
+.btn{display:inline-flex;align-items:center;justify-content:center;font:inherit;font-weight:700;font-size:16px;min-height:46px;padding:0 18px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer;text-decoration:none}
+.btn.pri{background:var(--or);border-color:var(--or);color:#fff}
+.res{display:grid;gap:14px;align-content:start}
+.next{border:2px solid var(--or)}
+.next h2,.res>h2{font-size:20px;font-weight:800}
+.next ol{margin:8px 0 0;padding-left:22px}
+.next li{margin:6px 0}
+.next b{color:var(--or)}
+.org{background:var(--card);border:1px solid var(--line);border-radius:16px;overflow:hidden}
+.org>summary{list-style:none;cursor:pointer;padding:16px 18px;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 12px;align-items:center}
+.org>summary::-webkit-details-marker{display:none}
+.org .nm{font-weight:800;font-size:18px}
+.org .un{font-size:13px;color:var(--mute)}
+.org .sc{text-align:right;white-space:nowrap}
+.org .sc b{font-size:clamp(24px,5vw,30px);font-weight:800;color:var(--blue);font-variant-numeric:tabular-nums}
+@media (prefers-color-scheme:dark){.org .sc b{color:#7fb0ff}}
+.org .sum{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.org .chev{font-size:13px;color:var(--mute);margin-left:auto}
+.org[open] .chev{transform:rotate(180deg)}
+.body{padding:0 18px 18px;border-top:1px solid var(--line)}
+.tag{display:inline-block;font-size:13px;font-weight:700;padding:3px 10px;border-radius:99px;white-space:nowrap}
+.tag.ok{background:color-mix(in srgb,var(--ok) 15%,transparent);color:var(--ok)}
+.tag.no{background:color-mix(in srgb,var(--no) 15%,transparent);color:var(--no)}
+.tag.mid{background:color-mix(in srgb,var(--or) 16%,transparent);color:#c25a00}
+@media (prefers-color-scheme:dark){.tag.mid{color:#ffb066}}
+.bar{position:relative;height:12px;background:var(--soft);border-radius:99px;margin:14px 0 24px}
+.bar i{position:absolute;left:0;top:0;bottom:0;background:var(--blue);border-radius:99px}
+.bar u{position:absolute;top:-5px;bottom:-5px;width:3px;background:var(--or);text-decoration:none}
+.bar em{position:absolute;top:17px;font-size:12px;font-style:normal;color:var(--or);white-space:nowrap;transform:translateX(-50%)}
+.bar em.end{transform:translateX(-100%)}
+h3.sec{font-size:16px;font-weight:800;margin:18px 0 6px}
+table{width:100%;border-collapse:collapse;font-size:15px}
+td,th{padding:8px 0;border-bottom:1px solid var(--line);vertical-align:top;text-align:left}
+td.r,th.r{text-align:right;white-space:nowrap;padding-left:10px;font-variant-numeric:tabular-nums}
+th{font-size:13px;color:var(--mute);font-weight:600}
+td small{display:block;color:var(--mute);font-size:12px}
+.hot{color:var(--or);font-weight:800}
+.cut li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 10px;padding:8px 0;border-bottom:1px solid var(--line)}
+.cut ul{list-style:none;margin:0;padding:0}
+.cut .v{font-weight:800;text-align:right;font-variant-numeric:tabular-nums}
+.cut .d{grid-column:1/-1;font-size:13px;color:var(--mute)}
+.cut li.near{background:color-mix(in srgb,var(--or) 8%,transparent);border-radius:8px;padding-inline:8px}
+.up{color:var(--ok);font-weight:700}.dn{color:var(--no);font-weight:700}
+.note{font-size:14px;color:var(--mute);margin:10px 0 0}
+.chg{margin:6px 0 0;padding-left:20px;font-size:15px}
+.cta{background:var(--blue);color:#fff;border-radius:16px;padding:22px 20px;display:grid;gap:12px}
+.cta h2{font-size:20px;font-weight:800}
+.cta .row{display:flex;gap:10px;flex-wrap:wrap}
+.cta .btn{border-color:#fff}
+footer{padding:20px 0 40px}
+.jump{display:none}
+@media(max-width:860px){.jump{display:flex;position:fixed;left:16px;right:16px;bottom:calc(14px + env(safe-area-inset-bottom));z-index:5;box-shadow:0 8px 24px rgba(0,0,0,.25)}.jump[hidden]{display:none}}
+footer ul{padding-left:20px;font-size:14px;color:var(--mute)}
+</style>
+</head>
+<body>
+<header><div class="wrap">
+  <div class="brand">멘토직진 무료 도구</div>
+  <h1>내 스펙으로 서류 몇 점일까</h1>
+  <p>어학, 자격증, 출신 지역을 넣으면 기관별 서류 예상 점수, 지난 공채 합격선, 단계별 경쟁률을 한 번에 보여줍니다. 입력값은 이 기기에만 저장됩니다.</p>
+</div></header>
+
+<main class="wrap"><div class="grid">
+<form class="panel form" id="f" autocomplete="off" onsubmit="return false">
+  <fieldset>
+    <legend>희망 직렬</legend>
+    <select id="track" aria-label="희망 직렬">
+      <option value="office">사무, 행정</option>
+      <option value="elec">기술: 전기</option>
+      <option value="civil">기술: 토목</option>
+      <option value="ict">기술: ICT, 전산</option>
+    </select>
+  </fieldset>
+  <fieldset>
+    <legend>어학</legend>
+    <label for="toeic">TOEIC 점수 (다른 시험은 환산 점수)</label>
+    <input type="number" id="toeic" min="0" max="990" step="5" value="850" inputmode="numeric">
+    <div class="two">
+      <div><label for="spkT">말하기 시험</label><select id="spkT"><option value="">없음</option><option value="ts">TOEIC Speaking</option><option value="op">OPIc</option></select></div>
+      <div><label for="spkG">등급</label><select id="spkG"><option value="0">-</option><option value="1">IM1</option><option value="2">IM2</option><option value="3">IM3</option><option value="4">IH</option><option value="5">AL</option></select></div>
+    </div>
+  </fieldset>
+  <fieldset>
+    <legend>공통 자격</legend>
+    <label for="hist">한국사능력검정</label>
+    <select id="hist"><option value="0">없음</option><option value="3">3급</option><option value="2">2급</option><option value="1">1급</option></select>
+    <label for="kor">국어 능력</label>
+    <select id="kor"><option value="0">없음</option><option value="1">국어능력인증 3급, KBS 3+급, 실용글쓰기 준2급 수준</option><option value="2">KBS 한국어능력시험 2급 이상</option></select>
+    <label class="ck"><input type="checkbox" id="cpa1">컴퓨터활용능력 1급</label>
+    <label class="ck"><input type="checkbox" id="cpa2">컴퓨터활용능력 2급</label>
+    <label class="ck"><input type="checkbox" id="oas">사무자동화산업기사</label>
+    <label class="ck"><input type="checkbox" id="adsp">ADsP</label>
+    <label class="ck"><input type="checkbox" id="sqld">SQLD</label>
+    <label class="ck"><input type="checkbox" id="drive">운전면허 (2종 보통 이상)</label>
+    <label class="ck"><input type="checkbox" id="lhjob">주거복지사 또는 보상관리사</label>
+  </fieldset>
+  <details class="more" id="techbox">
+    <summary>기사, 산업기사 자격증</summary>
+    <div class="lic" id="lic"></div>
+  </details>
+  <fieldset style="margin-top:14px">
+    <legend>지역과 경력</legend>
+    <label for="school">최종학력 학교 소재지 (대학원 제외)</label>
+    <select id="school">
+      <option value="metro">서울, 경기, 인천</option>
+      <option value="jn">전남광주 (한전 이전지역)</option>
+      <option value="gw">강원 (건보 이전지역)</option>
+      <option value="gn">경남, 울산 (LH 이전지역)</option>
+      <option value="etc">그 밖의 비수도권</option>
+    </select>
+    <label class="ck"><input type="checkbox" id="resid">건보 지원 권역에 주민등록 주소가 있음</label>
+    <label class="ck"><input type="checkbox" id="intern">타 공공기관 청년인턴 90일 이상</label>
+  </fieldset>
+  <button type="button" class="btn" id="reset">처음 값으로</button>
+</form>
+
+<a class="btn pri jump" id="jump" href="#results">내 결과 보기</a>
+<section class="res" id="results" aria-live="polite">
+  <div class="panel next" id="next"></div>
+  <h2 style="margin-top:6px">기관별 결과 <span class="small" id="cnt"></span></h2>
+  <p class="small" style="margin:-8px 0 0">기관을 누르면 점수 내역, 합격선, 경쟁률이 펼쳐집니다.</p>
+  <div id="orgs" style="display:grid;gap:12px"></div>
+  <div class="cta">
+    <h2>점수 다음은 전략입니다</h2>
+    <p style="margin:0;opacity:.92">어느 기관, 어느 지역에 넣어야 붙을 확률이 높은지, 지금 무엇부터 해야 하는지 1:1로 정리해 드립니다.</p>
+    <div class="row">
+      <a class="btn pri" id="l_road" href="#">1:1 취업 로드맵 상담</a>
+      <a class="btn" id="l_rev" href="#">자소서 진단 보고서</a>
+    </div>
+  </div>
+</section>
+</div></main>
+
+<footer><div class="wrap">
+  <h2 style="font-size:17px">계산 기준과 한계</h2>
+  <ul>
+    <li id="upd"></li>
+    <li>점수는 각 기관 공고문의 서류전형 기준으로 계산한 예상치입니다. 다음 공고에서 바뀔 수 있으니 지원 전 반드시 원문 공고를 확인하세요.</li>
+    <li>합격선은 멘토직진이 합격자 제보를 모아 정리한 비공식 수치입니다. 기관이 공식 발표한 값이 아니므로 실제 합격선과 완벽하게 일치하지 않을 수 있습니다. 같은 기관이라도 지역, 권역, 회차마다 달라집니다.</li>
+    <li>경쟁률은 잡알리오 전형단계별 채용정보(공식)입니다. 통과율은 합격 인원 나누기 응시 인원, 최종 경쟁률은 서류 응시 인원 나누기 최종 합격 인원입니다.</li>
+    <li>장애인, 보훈, 저소득층 같은 법정 우대와 고급자격증은 계산에서 뺐습니다.</li>
+  </ul>
+  <p class="small">만든 사람: 멘토직진 (공기업 취업 상담 1,500명 이상) <a id="l_prof" href="#">프로필 링크</a></p>
+</div></footer>
+
+<script>
+(function () {
+  var $ = function (id) { return document.getElementById(id); };
+  var LIC = [["elec","전기"],["elecw","전기공사"],["safe","산업안전"],["elx","전자"],["qm","품질경영"],["fire","소방설비(전기)"],["ren","신재생에너지발전설비(태양광)"],["civ","토목"],["mat","건설재료시험"],["surv","측량및지형공간정보"],["csafe","건설안전"],["land","조경"],["urb","도시계획"],["arch","건축"],["conc","콘크리트"],["tel","정보통신"],["ip","정보처리"],["sec","정보보안"],["bd","빅데이터분석"]];
+  var esc = function (v) { return String(v == null ? "" : v).replace(/[&<>"']/g, function (c) { return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]; }); };
+  var f1 = function (n) { return (Math.round(n * 10) / 10).toFixed(1).replace(/\.0$/, ""); };
+  var H = { LIC: LIC, f1: f1, lv: function (s, k) { return s["L_" + k] || 0; }, licName: function (k) { var l = LIC.filter(function (x) { return x[0] === k; })[0]; return l ? l[1] : k.toUpperCase(); } };
+
+  $("lic").innerHTML = LIC.map(function (l) { return '<span>' + l[1] + '</span><select id="L_' + l[0] + '" aria-label="' + l[1] + '"><option value="0">없음</option><option value="1">산업기사</option><option value="2">기사</option></select>'; }).join("");
+  $("l_road").href = window.LINKS.roadmap; $("l_rev").href = window.LINKS.review; $("l_prof").href = window.LINKS.profile;
+  $("upd").textContent = "데이터 기준일: " + window.UPDATED + ". 수록 기관 " + window.ORGS.length + "곳.";
+
+  var ids = ["track","toeic","spkT","spkG","hist","kor","cpa1","cpa2","oas","adsp","sqld","drive","lhjob","school","resid","intern"].concat(LIC.map(function (l) { return "L_" + l[0]; }));
+  var NUM = {toeic:1, spkG:1, hist:1, kor:1};
+  function read() {
+    var s = {};
+    ids.forEach(function (i) { var e = $(i); s[i] = e.type === "checkbox" ? e.checked : (NUM[i] || i.indexOf("L_") === 0 ? (parseFloat(e.value) || 0) : e.value); });
+    s.toeic = Math.max(0, Math.min(990, s.toeic)); return s;
+  }
+  function results(s) { var o = {}; window.ORGS.forEach(function (g) { try { o[g.id] = g.calc(s, s.track, H); } catch (e) { o[g.id] = []; } }); return o; }
+
+  function pc(a, b) { return b ? Math.round(a / b * 100) + "%" : "-"; }
+  function histHtml(g, track) {
+    var rows = (g.hist && g.hist[track]) || [];
+    if (!rows.length) return '<p class="note">최근 4번 공채에서 이 직렬 모집이 없었습니다.</p>';
+    return rows.map(function (r) {
+      var fins = r[1].filter(function (c) { return c && c[4]; }).map(function (c) { return c[1] / c[4]; }), mx = Math.max.apply(null, fins);
+      return '<p style="margin:8px 0 0;font-weight:700">' + esc(r[0]) + '</p><table><tr><th>회차</th><th class="r">서류 통과</th><th class="r">필기 통과</th><th class="r">최종 경쟁률</th></tr>' +
+        r[1].map(function (c, i) {
+          if (!c) return '<tr><td>' + window.CYC[i] + '</td><td class="r" colspan="3" style="color:var(--mute)">모집 없음</td></tr>';
+          return '<tr><td>' + window.CYC[i] + '</td><td class="r">' + pc(c[0], c[1]) + '<small>' + c[0].toLocaleString() + ' / ' + c[1].toLocaleString() + '</small></td><td class="r">' + pc(c[2], c[3]) + '<small>' + c[2].toLocaleString() + ' / ' + c[3].toLocaleString() + '</small></td><td class="r' + (c[4] && c[1] / c[4] === mx ? ' hot' : '') + '">' + (c[4] ? (c[1] / c[4]).toFixed(1) + ' 대 1' : '발표 전') + '<small>' + (c[4] ? '최종 ' + c[4] + '명' : '') + '</small></td></tr>';
+        }).join("") + '</table>';
+    }).join("");
+  }
+  function cutHtml(g, track, res) {
+    var list = (g.cuts || []).filter(function (c) { return c[0] === track; });
+    if (!list.length) return '<p class="note">아직 모은 합격선이 없습니다.</p>';
+    return '<ul>' + list.map(function (c) {
+      var r = res.filter(function (x) { return x.field === c[1]; })[0] || (res.length === 1 ? res[0] : null);
+      var special = /보훈|장애|SW/.test(c[2]);
+      var my = (r && !special && c[4] === "서류" && r.total != null) ? r.total : null, d = my == null ? null : my - c[5];
+      var near = d != null && Math.abs(d) <= 3;
+      return '<li' + (near ? ' class="near"' : '') + '><span>' + esc(c[2]) + ' ' + esc(c[1]) + ' <span class="small">' + esc(c[3]) + ' ' + esc(c[4]) + '</span></span><span class="v">' + esc(c[5]) + '점</span>' +
+        (d == null ? '' : '<span class="d">내 예상 ' + f1(my) + '점, <span class="' + (d >= 0 ? 'up' : 'dn') + '">' + (d >= 0 ? '+' : '') + f1(d) + '점</span></span>') + '</li>';
+    }).join("") + '</ul><p class="note">출처: ' + esc(list[0][6]) + '. 공식 발표 값이 아니므로 실제 합격선과 완벽하게 일치하지 않을 수 있습니다.</p>';
+  }
+  function bestCut(g, track, r) {
+    var list = (g.cuts || []).filter(function (c) { return c[0] === track && c[1] === r.field && c[4] === "서류" && !/보훈|장애|SW/.test(c[2]); });
+    return list.length ? list.filter(function (c) { return r.total >= c[5]; }).length + "/" + list.length : null;
+  }
+  function orgHtml(g, res, s, open) {
+    var head = "", body = "";
+    res.forEach(function (r, idx) {
+      if (r.na) { head = '<span class="tag mid">' + esc(r.na) + '</span>'; body += '<p class="note">' + esc(r.na) + '</p>'; return; }
+      var tag;
+      if (r.check) tag = r.ok ? '<span class="tag ok">지원 자격 충족</span>' : '<span class="tag no">' + esc(r.bad) + '</span>';
+      else if (!r.ok) tag = '<span class="tag no">' + esc(r.bad) + '</span>';
+      else if (r.pass) tag = r.total >= r.pass ? '<span class="tag ok">' + esc(r.field) + ' 전원합격 기준 이상</span>' : '<span class="tag mid">' + esc(r.field) + ' 기준까지 ' + f1(r.pass - r.total) + '점</span>';
+      else tag = '<span class="tag mid">' + esc(r.field) + '</span>';
+      var bc = r.check ? null : bestCut(g, s.track, r);
+      head += tag + (bc ? '<span class="tag ' + (bc.charAt(0) === '0' ? 'no' : 'ok') + '">지난 합격선 ' + bc + ' 통과</span>' : '');
+      var score = r.check ? '' : (r.lo != null ? f1(r.lo) + '~' + f1(r.hi) : f1(r.total));
+      body += '<h3 class="sec">' + esc(r.field) + (score ? ' <span style="color:var(--blue)">' + score + '</span><span class="small"> / ' + r.max + '점</span>' : '') + '</h3>' +
+        (!r.check ? '<div class="bar"><i style="width:' + Math.min((r.hi || r.total) / r.max * 100, 100) + '%"></i>' + (r.pass ? '<u style="left:' + r.pass / r.max * 100 + '%"></u><em class="' + (r.pass / r.max > 0.85 ? 'end' : '') + '" style="left:' + r.pass / r.max * 100 + '%">기준 ' + r.pass + '</em>' : '') + '</div>' : '') +
+        '<table>' + r.lines.map(function (l) { return '<tr><td>' + esc(l[0]) + '</td><td class="r">' + esc(l[1]) + '</td></tr>'; }).join("") + '</table>' +
+        (idx === res.length - 1 && r.note ? '<p class="note">' + esc(r.note) + '</p>' : '');
+    });
+    var main = res.filter(function (r) { return !r.na && !r.check; })[0];
+    var big = main ? (main.lo != null ? f1(main.lo) + '~' + f1(main.hi) : f1(main.total)) : (res[0] && res[0].check ? (res[0].value + '개') : '-');
+    var bigSub = main ? '/ ' + main.max + '점' : (res[0] && res[0].check ? '우대 항목' : '');
+    body += '<h3 class="sec">지난 합격선 (합격자 제보, 비공식)</h3><div class="cut">' + cutHtml(g, s.track, res) + '</div>' +
+      '<h3 class="sec">최근 4번 공채 경쟁률 (공식)</h3>' + histHtml(g, s.track) +
+      (g.changes && g.changes.length ? '<h3 class="sec">최근 공고에서 달라진 점</h3><ul class="chg">' + g.changes.map(function (x) { return '<li>' + esc(x) + '</li>'; }).join("") + '</ul>' : '') +
+      '<p class="note">공고 원문: ' + g.src.map(function (x) { return '<a href="' + esc(x[1]) + '" target="_blank" rel="noopener">' + esc(x[0]) + '</a>'; }).join(", ") + '</p>';
+    return '<details class="org" data-id="' + g.id + '"' + (open ? ' open' : '') + '><summary><div><div class="nm">' + esc(g.name) + '</div><div class="un">' + esc(g.unit) + '</div></div><div class="sc"><b>' + big + '</b> <span class="small">' + bigSub + '</span></div><div class="sum">' + head + '<span class="chev" aria-hidden="true">▼</span></div></summary><div class="body">' + body + '</div></details>';
+  }
+  function scoreSum(s) {
+    var R = results(s), t = 0;
+    window.ORGS.forEach(function (g) { (R[g.id] || []).forEach(function (r, i, a) { if (r.na) return; if (r.check) t += (r.value || 0) * 1.5; else t += Math.min(r.pass ? Math.min(r.total, r.pass) : (r.lo + r.hi) / 2, 999) / a.length; }); });
+    return t;
+  }
+  function renderNext(s) {
+    var base = scoreSum(s);
+    var C = [["한국사 2급", function (x) { x.hist = 2; }, s.hist !== 2 && s.hist !== 1], ["KBS 한국어 2급", function (x) { x.kor = 2; }, s.kor < 2], ["컴활 1급", function (x) { x.cpa1 = true; }, !s.cpa1], ["ADsP", function (x) { x.adsp = true; }, !s.adsp], ["OPIc IH", function (x) { x.spkT = "op"; x.spkG = 4; }, !(s.spkT === "op" && s.spkG >= 4)], ["운전면허", function (x) { x.drive = true; }, !s.drive]];
+    if (s.track === "elec") C.push(["전기기사", function (x) { x.L_elec = 2; }, H.lv(s, "elec") < 2], ["전기공사기사", function (x) { x.L_elecw = 2; }, H.lv(s, "elecw") < 2], ["산업안전기사", function (x) { x.L_safe = 2; }, H.lv(s, "safe") < 2]);
+    if (s.track === "civil") C.push(["토목기사", function (x) { x.L_civ = 2; }, H.lv(s, "civ") < 2], ["건설안전기사", function (x) { x.L_csafe = 2; }, H.lv(s, "csafe") < 2]);
+    if (s.track === "ict") C.push(["정보처리기사", function (x) { x.L_ip = 2; }, H.lv(s, "ip") < 2], ["정보보안기사", function (x) { x.L_sec = 2; }, H.lv(s, "sec") < 2]);
+    var out = C.filter(function (c) { return c[2]; }).map(function (c) {
+      var x = {}; for (var k in s) x[k] = s[k]; c[1](x);
+      var R0 = results(s), R1 = results(x), parts = [];
+      window.ORGS.forEach(function (g) {
+        var a = R0[g.id] || [], b = R1[g.id] || [];
+        if (!a[0] || a[0].na) return;
+        if (a[0].check) { var dc = (b[0].value || 0) - (a[0].value || 0); if (dc > 0) parts.push(g.short + " 우대 +" + dc + "개"); return; }
+        var da = 0; a.forEach(function (r, i) { da += ((b[i].lo != null ? (b[i].lo + b[i].hi) / 2 : b[i].total) - (r.lo != null ? (r.lo + r.hi) / 2 : r.total)) / a.length; });
+        if (da > 0.05) parts.push(g.short + " +" + f1(da));
+      });
+      return { n: c[0], v: scoreSum(x) - base, parts: parts };
+    }).filter(function (o) { return o.v > 0.05; }).sort(function (a, b) { return b.v - a.v; }).slice(0, 3);
+    $("next").innerHTML = '<h2>다음에 딸 자격증 추천</h2><p class="small" style="margin:2px 0 0">지금 입력한 스펙에 하나씩 더했을 때 가장 많이 오르는 순서입니다.</p>' +
+      (out.length ? '<ol>' + out.map(function (o) { return '<li><b>' + esc(o.n) + '</b> : ' + esc(o.parts.join(", ")) + '</li>'; }).join("") + '</ol>' : '<p>수록 기관 기준으로 더 오를 항목이 거의 없습니다. 이제 필기와 자기소개서에 집중할 때예요.</p>');
+  }
+  var openSet = {};
+  function run() {
+    var s = read(); save();
+    var R = results(s);
+    Array.prototype.forEach.call(document.querySelectorAll("details.org"), function (d) { openSet[d.dataset.id] = d.open; });
+    renderNext(s);
+    $("cnt").textContent = window.ORGS.length + "곳";
+    $("orgs").innerHTML = window.ORGS.map(function (g, i) { return orgHtml(g, R[g.id] || [], s, openSet[g.id] != null ? openSet[g.id] : false); }).join("");
+    if (s.track !== "office") $("techbox").open = true;
+  }
+  $("orgs").addEventListener("toggle", function (e) { var d = e.target; if (d && d.dataset && d.dataset.id) openSet[d.dataset.id] = d.open; }, true);
+
+  var KEY = "mj-gajeom-v1";
+  function save() { try { var o = {}; ids.forEach(function (i) { var e = $(i); o[i] = e.type === "checkbox" ? e.checked : e.value; }); localStorage.setItem(KEY, JSON.stringify(o)); } catch (e) {} }
+  var init = {}; ids.forEach(function (i) { var e = $(i); init[i] = e.type === "checkbox" ? e.checked : e.value; });
+  try { var sv = JSON.parse(localStorage.getItem(KEY) || "null"); if (sv) ids.forEach(function (i) { if (i in sv) { var e = $(i); if (e.type === "checkbox") e.checked = !!sv[i]; else e.value = sv[i]; } }); } catch (e) {}
+  $("f").addEventListener("input", run); $("f").addEventListener("change", run);
+  $("reset").addEventListener("click", function () { ids.forEach(function (i) { var e = $(i); if (e.type === "checkbox") e.checked = init[i]; else e.value = init[i]; }); run(); });
+  run();
+  try { var io = new IntersectionObserver(function (en) { $("jump").hidden = en[0].isIntersecting || en[0].boundingClientRect.top < 0; }); io.observe($("results")); } catch (e) {}
+})();
+</script>
+</body>
+</html>
