@@ -461,6 +461,9 @@ header .brand .t{font-size:clamp(17px,4.2vw,20px);font-weight:800;letter-spacing
 header .brand .ver{font-size:.78em;font-weight:700;opacity:.85}
 header .maker{margin:10px 0 0;font-size:14px;opacity:.95}
 header .maker a{color:#fff;font-weight:700;text-underline-offset:3px}
+header p.maker{max-width:none}
+header .maker a.hcta{display:inline-block;margin:4px 0 0 8px;vertical-align:middle;padding:5px 13px;border-radius:999px;background:var(--or);color:#fff;text-decoration:none;font-size:13px;line-height:1.4;box-shadow:0 1px 0 rgba(0,0,0,.12)}
+header .maker a.hcta:hover{filter:brightness(1.07)}
 .basis{background:color-mix(in srgb,var(--or) 10%,var(--card));border:1px solid color-mix(in srgb,var(--or) 40%,transparent);border-radius:12px;margin:16px 0 0;padding:12px 14px 4px}
 .basis .bh{font-size:15px;display:flex;gap:8px;flex-wrap:wrap;align-items:baseline}
 .basis .bh .small{font-weight:600}
@@ -490,7 +493,7 @@ body{word-break:keep-all;overflow-wrap:break-word}
   <div class="brand"><span class="lbadge"><i class="mjlogo" role="img" aria-label="멘토직진"></i></span><span class="t">공기업 서류합격 계산기 <span class="ver">(v2.2)</span></span></div>
   <h1>내 스펙으로 서류 통과할 가능성은 얼마나 될까?</h1>
   <p>어학, 자격증, 출신 지역을 넣으면 기관별 서류 예상 점수, 지난 회차 참고 점수, 단계별 경쟁률을 한 번에 보여줍니다. 입력값은 이 기기에만 저장됩니다.</p>
-  <p class="maker">만든 사람: 멘토직진 (온/오프라인 총 1,500여 명 상담·컨설팅) · <a id="l_prof" href="#" target="_blank" rel="noopener">프로필 링크</a></p>
+  <p class="maker">만든 사람: 멘토직진 (온/오프라인 총 1,500여 명 상담·컨설팅) · <a id="l_prof" href="#" target="_blank" rel="noopener">프로필 링크</a> <a class="hcta" id="l_road2" href="#" target="_blank" rel="noopener">1:1 상담 신청하기</a></p>
 </div></header>
 
 <main class="wrap"><section class="basis" id="basis" aria-label="계산 기준과 한계">
@@ -645,7 +648,7 @@ body{word-break:keep-all;overflow-wrap:break-word}
   H.nhisLang = function (s) { var t = s.langT || "toeic"; return (t === "toeic" && s.toeic >= 800) || (t === "teps" && s.toeic >= 309) || (t === "toefl" && s.toeic >= 91); };
 
   $("lic").innerHTML = LIC.map(function (l) { return '<span>' + l[1] + '</span><select id="L_' + l[0] + '" aria-label="' + l[1] + '"><option value="0">없음</option><option value="1">산업기사</option><option value="2">기사</option></select>'; }).join("");
-  $("l_road").href = window.LINKS.roadmap; $("l_rev").href = window.LINKS.review; $("l_prof").href = window.LINKS.profile;
+  $("l_road").href = window.LINKS.roadmap; $("l_rev").href = window.LINKS.review; $("l_prof").href = window.LINKS.profile; $("l_road2").href = window.LINKS.roadmap;
   $("upd").textContent = "데이터 기준일: " + window.UPDATED + ". 수록 기관 " + window.ORGS.length + "곳.";
   $("updsum").textContent = "(데이터 기준일 " + window.UPDATED + " · 수록 기관 " + window.ORGS.length + "곳)";
 
@@ -816,7 +819,7 @@ body{word-break:keep-all;overflow-wrap:break-word}
   }
   $("orgs").addEventListener("toggle", function (e) { var d = e.target; if (d && d.dataset && d.dataset.id) { openSet[d.dataset.id] = d.open; if (d.open) ev("card_open", { org: d.dataset.id }); } }, true);
   $("flt").addEventListener("click", function (e) { var t = e.target.closest("button"); if (!t) return; FLT = t.dataset.f; ev("filter", { f: FLT }); run(); });
-  [["l_road", "cta_roadmap"], ["l_rev", "cta_review"], ["l_ig", "insta_click"], ["l_prof", "profile_click"]].forEach(function (x) { $(x[0]).addEventListener("click", function () { ev(x[1]); }); });
+  [["l_road", "cta_roadmap"], ["l_rev", "cta_review"], ["l_ig", "insta_click"], ["l_prof", "profile_click"], ["l_road2", "cta_roadmap_top"]].forEach(function (x) { $(x[0]).addEventListener("click", function () { ev(x[1]); }); });
 
   /* ---- 결과 이미지 저장 (1080x1350) ---- */
   function wrapTxt(c, t, x, y, w, lh, max) { var tk = t.match(/\S+\s*/g) || [], line = "", n = 0; for (var i = 0; i < tk.length; i++) { var tt = line + tk[i]; if (c.measureText(tt.trim()).width > w && line) { c.fillText(line.trim(), x, y); y += lh; line = tk[i]; if (++n >= (max || 9) - 1) { var rest = tk.slice(i).join(""); while (c.measureText(rest + "…").width > w && rest.length) rest = rest.slice(0, -1); c.fillText(rest + (rest.length < tk.slice(i).join("").length ? "…" : ""), x, y); return y + lh; } } else line = tt; } c.fillText(line.trim(), x, y); return y + lh; }
